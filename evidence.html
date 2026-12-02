@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hoverline · SOP evidence</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./research.html">HOVERLINE <span>TRAINED YOLOv26 MODEL · SOP EVIDENCE</span></a
+      ><span id="modelBadge" class="badge">No check loaded</span>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">FROM ACTIVITY TO MEASUREMENTS</p>
+        <h1>Make the difference visible.</h1>
+        <p>
+          This prototype preview is for the Trained YOLOv26 Model game system. MediaPipe temporarily supplies landmarks until the trained checkpoint is connected. Review manual reference points and interpret every measurement as a prototype processing comparison, not a trained YOLOv26 result.
+        </p>
+      </div>
+      <ol class="steps">
+        <li><b>01</b><span>Record a check in the camera panel</span></li>
+        <li><b>02</b><span>Mark hand positions from the photos</span></li>
+        <li><b>03</b><span>Compare and export the measurements</span></li>
+      </ol>
+      <section class="toolbar" aria-label="Evidence files">
+        <label class="grow"
+          >Saved check<select id="savedCheck">
+            <option value="">Choose a recording</option>
+          </select></label
+        >
+        <label class="fileButton"
+          >Import check JSON<input id="importCheck" type="file" accept=".json,application/json"
+        /></label>
+        <button id="exportCheck" disabled>Download check + references</button
+        ><button id="exportReport" disabled>Export report JSON</button
+        ><button id="exportCsv" disabled>Export results CSV</button>
+      </section>
+      <p id="pageStatus" role="status" aria-live="polite">Opening saved checks…</p>
+      <section id="emptyState" class="empty">
+        <h2>No evidence check loaded</h2>
+        <p>
+          In Hoverline’s camera panel, find <strong>Test your SOPs</strong>, choose a scenario and
+          select <strong>Record 10-second check</strong>. Return here after the check finishes, or
+          import a downloaded check JSON.
+        </p>
+        <a class="button primary" href="./research.html">Open game + camera</a>
+      </section>
+      <div id="evidenceWorkspace" hidden>
+        <section class="runFacts" aria-label="Recording details">
+          <div><small>Recorded frames</small><strong id="frameFact">—</strong></div>
+          <div><small>Source photos</small><strong id="photoFact">—</strong></div>
+          <div><small>Reviewed photos</small><strong id="reviewFact">—</strong></div>
+          <div><small>Model / provenance</small><span id="modelFact">—</span></div>
+        </section>
+        <p class="scope">
+          Target system: Trained YOLOv26 Model. Current preview provider: MediaPipe (temporary). This workbench evaluates prototype output smoothing, crop refinement and 300 ms holding. It does not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal. Do not interpret MediaPipe measurements as YOLOv26 results.
+        </p>
+        <section class="resultCards" aria-label="SOP comparisons">
+          <article>
+            <p class="eyebrow">SOP 1 · PALM/FINGER LOCALIZATION</p>
+            <h2>Palm and finger positions</h2>
+            <span id="precisionState" class="badge">Reference review needed</span>
+            <div id="precisionResults"></div>
+            <p class="explain">
+              PCK is the share of marked visible points within the stated error tolerance. Missing
+              points are failures. Smoother motion alone does not establish accuracy.
+            </p>
+          </article>
+          <article>
+            <p class="eyebrow">SOP 2 · SMALL VISIBLE FINGERTIPS</p>
+            <h2>Small-hand fingertips</h2>
+            <span id="smallState" class="badge">Small-hand references needed</span>
+            <div id="smallResults"></div>
+            <p class="explain">
+              Small means a marked palm-anchor span of at most 12.5% of image width. The crop needs
+              an initial hand detection and may not recover a completely missed hand.
+            </p>
+          </article>
+          <article>
+            <p class="eyebrow">SOP 3 · OCCLUSION / SELF-OCCLUSION</p>
+            <h2>Occluded landmark behavior</h2>
+            <span id="continuityState" class="badge">No check loaded</span>
+            <div id="continuityResults"></div>
+            <p class="explain">
+              The paper proposes training-time occlusion augmentation, supervision for reliable occluded points, and 2D bone-vector supervision. This prototype only holds recent coordinates briefly; it cannot infer hidden landmarks. Held availability and measured visible-point coordinates are reported separately.
+            </p>
+          </article>
+        </section>
+        <section class="reviewSection" aria-labelledby="reviewTitle">
+          <div class="sectionHeading">
+            <div>
+              <p class="eyebrow">CHECK THE SOURCE IMAGES</p>
+              <h2 id="reviewTitle">Mark your reference points</h2>
+            </div>
+            <span id="reviewProgress" class="badge">0 photos reviewed</span>
+          </div>
+          <p>
+            Predictions stay hidden while you place points. For a quick partial review, mark the
+            <strong>wrist, index knuckle, middle knuckle, index tip and middle tip</strong> on each
+            hand. You can mark the other landmarks too. Results state exactly how many visible
+            points were reviewed.
+          </p>
+          <label class="check"
+            ><input id="independentReference" type="checkbox" />I place points from the photos
+            without copying predictions, and I will keep these evaluation photos out of
+            training.</label
+          >
+          <label class="check" id="stationaryOption"
+            ><input id="stationaryConfirmed" type="checkbox" />Both hands remained still throughout
+            this recording. Calculate the static movement proxy.</label
+          >
+          <div class="photoNavigation">
+            <button id="previousPhoto" aria-label="Previous source photo">←</button
+            ><label class="grow">Source photo<select id="sourcePhoto"></select></label
+            ><button id="nextPhoto" aria-label="Next source photo">→</button>
+          </div>
+          <div class="reviewLayout">
+            <div>
+              <div class="photoStage">
+                <canvas
+                  id="reviewPhoto"
+                  width="640"
+                  height="480"
+                  aria-label="Source camera photograph. Choose a landmark, then click its position."
+                  tabindex="0"
+                ></canvas>
+              </div>
+              <p class="caption">
+                Original camera image · unmirrored. Gold = your manually placed reference. Use mouse
+                or touch to place a point.
+              </p>
+              <label
+                >Prediction overlay (available after saving this photo)<select
+                  id="predictionOverlay"
+                  disabled
+                >
+                  <option value="none">Hidden · reference marking</option>
+                  <option value="raw">Baseline · raw detector</option>
+                  <option value="smoothing">Smoothing only</option>
+                  <option value="crop">Crop only</option>
+                  <option value="continuity">Holding only</option>
+                  <option value="combined">All processing features</option>
+                </select></label
+              >
+            </div>
+            <div class="annotationControls">
+              <label
+                >Hands actually present in this photo<select id="referenceHandCount">
+                  <option value="2">2 hands</option>
+                  <option value="1">1 hand</option>
+                  <option value="0">0 hands · verified empty image</option>
+                </select></label
+              >
+              <label
+                >Hand to mark<select id="referenceHand">
+                  <option value="0">Hand A</option>
+                  <option value="1">Hand B</option>
+                </select></label
+              >
+              <label>Landmark to mark<select id="referencePoint"></select></label>
+              <p id="pointInstruction" class="pointInstruction">Choose a photo to start.</p>
+              <div class="actions">
+                <button id="markInvisible">Point hidden / not visible</button
+                ><button id="undoPoint">Undo last edit</button>
+              </div>
+              <p id="annotationCount">No reference points marked</p>
+              <button id="saveReference" class="primary">Save reviewed photo</button>
+              <p id="referenceStatus" role="status" aria-live="polite">
+                Accuracy is not measured until reference points are saved.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="detailsSection">
+          <h2>All five conditions</h2>
+          <p>
+            All conditions replay identical captured frames with fixed settings. Accuracy uses only
+            the reviewed visible landmarks; held values are separated from new detections.
+          </p>
+          <div class="tableScroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Condition</th>
+                  <th>Visible reference points</th>
+                  <th>Detected PCK</th>
+                  <th>Output PCK, including held</th>
+                  <th>Mean detected error</th>
+                  <th>Detected availability</th>
+                  <th>Held availability</th>
+                </tr>
+              </thead>
+              <tbody id="conditionRows"></tbody>
+            </table>
+          </div>
+          <p id="timingSummary"></p>
+          <p id="referenceSummary"></p>
+        </section>
+        <section class="notesSection">
+          <h2>What this can establish</h2>
+          <p>
+            These are measurements from this recording. Repeat the tests across participants and
+            conditions using held-out reference images. Agree on success criteria before the formal
+            comparison and report the actual gains, misses and timing costs. The screen never
+            automatically labels an SOP “resolved.”
+          </p>
+          <details>
+            <summary>Metric definitions and limits</summary>
+            <ul id="metricLimits"></ul>
+          </details>
+          <div class="actions">
+            <button id="clearReferences">Clear this check’s reference marks</button
+            ><button id="deleteCheck">Delete this saved check</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/vision/evidence-page.js"></script>
+  </body>
+</html>

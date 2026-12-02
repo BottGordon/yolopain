@@ -1,0 +1,17 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+
+.venv/
+__pycache__/
+runs/
+*.pt
+backend/local_models/
+research/results/
+
+# Recreated from the pinned @mediapipe/tasks-vision dependency during postinstall
+/public/vendor/mediapipe/wasm/
+/public/vendor/mediapipe/vision_bundle.js

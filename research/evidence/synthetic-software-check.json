@@ -1,0 +1,47 @@
+{
+  "evidenceType": "SYNTHETIC SOFTWARE CHECK ONLY",
+  "warning": "Not a YOLO benchmark, webcam study, or participant result.",
+  "signal": "Stationary 21-point hand with deterministic sinusoidal coordinate noise, 600 frames at 30 Hz.",
+  "parameters": {
+    "smoothing": true,
+    "continuity": false,
+    "holdMs": 300,
+    "palmTauMs": 70,
+    "fingerTauMs": 40,
+    "confidence": 0.5,
+    "associationGate": 0.35,
+    "maxHands": 2,
+    "trackRetentionMs": 1500
+  },
+  "meanIndexTipFrameStepPixelsAt640": {
+    "raw": 9.069926177209732,
+    "enhanced": 4.379062802180792
+  },
+  "continuityChecks": [
+    {
+      "timeSinceLastDetectionMs": 33,
+      "heldPoints": 21
+    },
+    {
+      "timeSinceLastDetectionMs": 100,
+      "heldPoints": 21
+    },
+    {
+      "timeSinceLastDetectionMs": 200,
+      "heldPoints": 21
+    },
+    {
+      "timeSinceLastDetectionMs": 300,
+      "heldPoints": 21
+    },
+    {
+      "timeSinceLastDetectionMs": 301,
+      "heldPoints": 0
+    },
+    {
+      "timeSinceLastDetectionMs": 600,
+      "heldPoints": 0
+    }
+  ],
+  "interpretation": "Verifies smoothing and expiry behavior only; does not establish improved recognition or localization."
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "Software engineering verification only; not detector accuracy or participant findings",
+  "status": "41 JavaScript unit tests, 11 Python tests, 6 browser workflows, source checks and production build passed",
+  "details": "dashboard-verification.json",
+  "limits": [
+    "No trained YOLO checkpoint has been supplied or trained in this task.",
+    "No real-hand accuracy result or participant study is established by these checks.",
+    "The planned learned ProgLoss/STAL enhancement is not implemented by this inference pipeline.",
+    "No SOP is automatically declared resolved.",
+    "Actual webcam/model/gameplay performance under normal graphics load still requires testing on the defense computer."
+  ]
+}

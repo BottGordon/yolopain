@@ -1,0 +1,308 @@
+{
+  "gameModules": [
+    {
+      "file": "src/game/core/runtime.js",
+      "initializer": "initializeRuntime",
+      "description": "Browser capabilities, helpers and local settings."
+    },
+    {
+      "file": "src/game/config/race-config.js",
+      "initializer": "initializeRaceConfig",
+      "description": "Pilot data, circuits, difficulty and physics tuning."
+    },
+    {
+      "file": "src/game/rendering/renderer.js",
+      "initializer": "initializeRenderer",
+      "description": "WebGL renderer, camera, resizing and bloom."
+    },
+    {
+      "file": "src/game/rendering/geometry.js",
+      "initializer": "initializeGeometry",
+      "description": "Reusable canvas textures and geometry cleanup."
+    },
+    {
+      "file": "src/game/world/track.js",
+      "initializer": "initializeTrack",
+      "description": "Spline samples, banking, road ribbons and route queries."
+    },
+    {
+      "file": "src/game/world/environment.js",
+      "initializer": "initializeEnvironment",
+      "description": "Cloudline and Boreal scenery, landmarks and track engineering."
+    },
+    {
+      "file": "src/game/world/hazards.js",
+      "initializer": "initializeWorldHazards",
+      "description": "Static road obstacles and their visual warnings."
+    },
+    {
+      "file": "src/game/ships/ship.js",
+      "initializer": "initializeShipRendering",
+      "description": "Instantiate each pilot chassis with racing lights and thrusters."
+    },
+    {
+      "file": "src/game/systems/race-state.js",
+      "initializer": "initializeRaceState",
+      "description": "Race clock, phase and vehicle references."
+    },
+    {
+      "file": "src/game/systems/boost.js",
+      "initializer": "initializeBoost",
+      "description": "Turbo, pads and combined boost rules."
+    },
+    {
+      "file": "src/game/systems/combo.js",
+      "initializer": "initializeCombo",
+      "description": "Boosted contact chains and combo rewards."
+    },
+    {
+      "file": "src/game/systems/combat.js",
+      "initializer": "initializeCombat",
+      "description": "Damage, wrecks, recovery and manual resets."
+    },
+    {
+      "file": "src/game/systems/drift.js",
+      "initializer": "initializeDrift",
+      "description": "Charged drifting and release boosts."
+    },
+    {
+      "file": "src/game/systems/racing-line.js",
+      "initializer": "initializeRacingLine",
+      "description": "Corner quality and clean exits."
+    },
+    {
+      "file": "src/game/systems/pads.js",
+      "initializer": "initializePads",
+      "description": "Boost-pad and risk-gate activation."
+    },
+    {
+      "file": "src/game/systems/hazards.js",
+      "initializer": "initializeHazards",
+      "description": "Obstacle collisions, slicks and avoidance advice."
+    },
+    {
+      "file": "src/game/systems/slipstream.js",
+      "initializer": "initializeSlipstream",
+      "description": "Drafting and slingshot boosts."
+    },
+    {
+      "file": "src/game/systems/physics.js",
+      "initializer": "initializePhysics",
+      "description": "Shared longitudinal and lateral vehicle simulation."
+    },
+    {
+      "file": "src/game/systems/collisions.js",
+      "initializer": "initializeCollisions",
+      "description": "Ship contact, shunts and separation."
+    },
+    {
+      "file": "src/game/entities/vehicles.js",
+      "initializer": "initializeVehicles",
+      "description": "Race grid, vehicle construction and visual updates."
+    },
+    {
+      "file": "src/game/entities/ai.js",
+      "initializer": "initializeAI",
+      "description": "Racing lines, overtaking, hazard avoidance and AI throttle."
+    },
+    {
+      "file": "src/game/rendering/effects.js",
+      "initializer": "initializeEffects",
+      "description": "Particles, drift sparks and speed effects."
+    },
+    {
+      "file": "src/game/input/controls.js",
+      "initializer": "initializeControls",
+      "description": "Keyboard, touch and gamepad input."
+    },
+    {
+      "file": "src/game/audio/engine-audio.js",
+      "initializer": "initializeAudio",
+      "description": "Web Audio synthesis, impacts and base engine voices."
+    },
+    {
+      "file": "src/game/rendering/camera.js",
+      "initializer": "initializeCamera",
+      "description": "Chase, close, cockpit and cinematic camera phases."
+    },
+    {
+      "file": "src/game/ui/hud.js",
+      "initializer": "initializeHUD",
+      "description": "Race telemetry, warning messages and minimap drawing."
+    },
+    {
+      "file": "src/game/ui/session-menu.js",
+      "initializer": "initializeSessionMenu",
+      "description": "Session selection and legacy standalone race controls."
+    },
+    {
+      "file": "src/game/flow/race.js",
+      "initializer": "initializeRaceFlow",
+      "description": "Countdown, lap timing, finish detection and race order."
+    },
+    {
+      "file": "src/game/features/index.js",
+      "initializer": "initializeFeatures",
+      "description": "Career and race feature integration."
+    },
+    {
+      "file": "src/game/core/game-loop.js",
+      "initializer": "initializeGameLoop",
+      "description": "Simulation substeps, pause handling and the render loop."
+    },
+    {
+      "file": "src/game/core/boot.js",
+      "initializer": "initializeBoot",
+      "description": "Launch parameters, world construction and parent UI messages."
+    }
+  ],
+  "features": [
+    {
+      "file": "src/game/features/core.js",
+      "initializer": "initializeFeatureCore",
+      "description": "Shared feature messages, progress and ability state."
+    },
+    {
+      "file": "src/game/features/abilities.js",
+      "initializer": "initializeAbilities",
+      "description": "Pilot abilities and their simulation effects."
+    },
+    {
+      "file": "src/game/features/track-events.js",
+      "initializer": "initializeTrackEvents",
+      "description": "Moving barriers, crossing cargo, storms and the service bridge."
+    },
+    {
+      "file": "src/game/features/ghost.js",
+      "initializer": "initializeGhost",
+      "description": "Record, save and render a personal-best lap."
+    },
+    {
+      "file": "src/game/features/finish.js",
+      "initializer": "initializeFinish",
+      "description": "Recorded finish playback, precise classification and the podium scene."
+    },
+    {
+      "file": "src/game/features/integration.js",
+      "initializer": "initializeFeatureIntegration",
+      "description": "Connect career features to vehicles, physics, AI, input and audio."
+    }
+  ],
+  "runtimeProperties": [
+    "fatal",
+    "T",
+    "$",
+    "clamp",
+    "lerp",
+    "TAU",
+    "rand",
+    "col",
+    "rng",
+    "store",
+    "coarse",
+    "reduceMotion",
+    "SMALL",
+    "damp",
+    "WORLD_UP",
+    "CIRCUITS",
+    "PILOTS",
+    "DIFFS",
+    "LAP_OPTS",
+    "SECTORS",
+    "TUNE",
+    "BOOSTS",
+    "DRIFT_COLORS",
+    "hexCss",
+    "sel",
+    "S",
+    "renderer",
+    "maxAniso",
+    "scene",
+    "camera",
+    "composer",
+    "setupComposer",
+    "applyBackground",
+    "resize",
+    "canvasTex",
+    "disposeObj",
+    "track",
+    "mkSample",
+    "tmpA",
+    "tmpB",
+    "buildTrackData",
+    "sampleTrack",
+    "gapAhead",
+    "Track",
+    "ribbon",
+    "clearance",
+    "_bm",
+    "_bn",
+    "frameQuat",
+    "worldGroup",
+    "padTex",
+    "slickTex",
+    "cloudTexes",
+    "auroraMats",
+    "worldFX",
+    "resetWorldFX",
+    "buildSkyAtmosphere",
+    "signTexture",
+    "buildTrackside",
+    "addAmbientTraffic",
+    "techPanelTexture",
+    "buildTrackEngineering",
+    "buildStartComplex",
+    "buildCityArchitecture",
+    "buildBorealArchitecture",
+    "buildWorld",
+    "buildCity",
+    "buildIce",
+    "hazardIcon",
+    "buildHazards",
+    "animateWorld",
+    "blobTex",
+    "makeShip",
+    "nameSprite",
+    "G",
+    "vehicles",
+    "player",
+    "Boost",
+    "Combo",
+    "Combat",
+    "Drift",
+    "Line",
+    "Pads",
+    "Hazards",
+    "Draft",
+    "Physics",
+    "Collide",
+    "GRID",
+    "PLAYER_SLOT",
+    "BOOST_COL",
+    "DRIFT_COL",
+    "makeVehicle",
+    "setupRace",
+    "Vis",
+    "Drive",
+    "AI",
+    "FX",
+    "Input",
+    "A",
+    "audioInit",
+    "sfx",
+    "Cam",
+    "fmt",
+    "show",
+    "HUD",
+    "Menu",
+    "ORD",
+    "pendingLandscapeStart",
+    "needsLandscape",
+    "Race",
+    "Extras",
+    "Game",
+    "last",
+    "frame",
+    "syncOrientationGate"
+  ]
+}

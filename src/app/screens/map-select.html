@@ -1,0 +1,59 @@
+<section id="tracks" class="screen track-layout" aria-label="Track selection">
+  <div class="select-panel">
+    <div class="eyebrow">Course selection</div>
+    <h2>Pick a<br /><span style="color: var(--cyan)">race line.</span></h2>
+    <p class="lede">Each track defines a different atmosphere and handling rhythm.</p>
+    <div class="track-list">
+      <button
+        class="track-card active"
+        data-track="Boreal"
+        data-track-id="boreal"
+        data-desc="Ice ridges beneath a green aurora."
+        style="--thumb: linear-gradient(145deg, #6ffff0, #17414b 42%, #06111c 78%)"
+      >
+        <div class="tc"><strong>Boreal</strong><span>Hoverline circuit · 3 laps</span></div>
+      </button>
+      <button
+        class="track-card"
+        data-track="Cloudline"
+        data-track-id="cloudline"
+        data-desc="A night city floating above a sea of clouds."
+        style="--thumb: linear-gradient(145deg, #3ee6ff, #293c89 42%, #070b1c 78%)"
+      >
+        <div class="tc"><strong>Cloudline</strong><span>Hoverline circuit · 3 laps</span></div>
+      </button>
+    </div>
+    <div class="race-extras-options">
+      <label><input type="checkbox" id="enableGhost" checked /> Best-lap ghost</label
+      ><label><input type="checkbox" id="enableEvents" checked /> Dynamic events</label>
+    </div>
+    <div class="track-extra-note" id="setupGhostInfo"></div>
+    <div class="track-extra-note">
+      Moving barriers · crossing traffic · ion storms · timed service bridge
+    </div>
+    <div class="select-actions">
+      <button class="btn" data-back="difficulty"><strong>Back</strong></button
+      ><button class="btn primary" data-route="racers"><strong>Choose Racer</strong></button>
+    </div>
+  </div>
+  <div class="visual-panel">
+    <div class="map-photo" id="mapPhoto"></div>
+    <div class="map-tint" id="mapTint"></div>
+    <svg
+      class="race-track"
+      id="raceTrack"
+      viewBox="0 0 400 300"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    ></svg>
+    <div class="map-tag">
+      circuit map // <span id="mapTagName">Boreal</span>
+      <div class="map-stats" id="mapStats"></div>
+    </div>
+    <div class="track-name">
+      <div class="tiny">Selected course // 01</div>
+      <h2 id="trackName">Boreal</h2>
+      <p id="trackDesc">Ice ridges beneath a green aurora.</p>
+    </div>
+  </div>
+</section>

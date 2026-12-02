@@ -1,0 +1,31 @@
+{
+  "name": "hoverline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hoverline racing game with FM1 screens, eight pilots, a garage, ghosts and career challenges.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-source.mjs",
+    "test": "node scripts/test-unit.mjs",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests scripts *.html *.js *.json *.md .vscode Hoverline.code-workspace",
+    "postinstall": "node scripts/setup-vision.mjs",
+    "vision:setup": "node scripts/setup-vision.mjs",
+    "yolo": "node scripts/start-yolo.mjs",
+    "vision:synthetic": "node scripts/verify-vision-synthetic.mjs"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "prettier": "3.9.10",
+    "vite": "8.3.5"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.1.1"
+  }
+}

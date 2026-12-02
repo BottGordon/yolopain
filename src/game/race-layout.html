@@ -1,0 +1,186 @@
+<canvas id="gl"></canvas>
+<div id="vig"></div>
+
+<div id="hud" class="hidden">
+  <div class="hud-tl card">
+    <div class="pos"><span id="hPos">P4</span><span class="of" id="hOf">/5</span></div>
+    <div class="lap" id="hLap">Lap 1/3</div>
+    <div class="sub" id="hGap"></div>
+  </div>
+  <div class="hud-tr card">
+    <div class="time" id="hTime">0:00.0</div>
+    <div class="sub" id="hBest">Best lap: none yet</div>
+  </div>
+  <div class="hud-bl card" id="hudStatus">
+    <div class="meter">
+      <label><span>Integrity</span><b id="hIntV">100%</b></label>
+      <div class="bar"><i id="hInt"></i></div>
+    </div>
+    <div class="meter">
+      <label><span>Turbo charges</span></label>
+      <div class="pips" id="hTurbo"><span></span><span></span><span></span></div>
+    </div>
+    <div class="clean" id="hClean"></div>
+  </div>
+  <div class="hud-br card">
+    <canvas id="mm" width="220" height="220"></canvas>
+    <div class="mmfoot"><span id="hFinish">Finish 0 m</span><span id="hLapPct">0% done</span></div>
+    <div class="bar"><i id="hRaceBar"></i></div>
+  </div>
+  <div class="hud-bc">
+    <div class="mtr" id="mDrift">
+      <label><span id="mDriftL">Drift</span><b id="mDriftV">0.0s</b></label>
+      <div class="seg3" id="mDriftSeg"><i></i><i></i><i></i></div>
+    </div>
+    <div class="mtr" id="mTow">
+      <label><span id="mTowL">Slipstream</span></label>
+      <div class="bar"><i id="mTowBar"></i></div>
+    </div>
+    <div class="mtr boostbar" id="mBoost">
+      <label><span id="mBoostL">Turbo</span><b id="mBoostV">0.0s</b></label>
+      <div class="bar"><i id="mBoostBar"></i></div>
+    </div>
+    <div class="speed"><span id="hSpeed">0</span><small>km/h</small></div>
+  </div>
+  <div id="combo"></div>
+</div>
+<div id="hint" aria-hidden="true">
+  <span><kbd>A</kbd><kbd>D</kbd> steer</span><span><kbd>W</kbd> accelerate</span
+  ><span><kbd>X</kbd> drift</span><span><kbd>Space</kbd> turbo</span><span><kbd>C</kbd> camera</span
+  ><span><kbd>R</kbd> reset</span><span><kbd>Esc</kbd> pause</span>
+</div>
+<div id="banner" aria-live="polite"></div>
+<div id="hitfx" aria-live="polite"></div>
+<div id="hazard"><i class="hz-ico"></i><span id="hazardTxt"></span></div>
+<div id="wreck">
+  <div>Wrecked<small id="wreckSub">Respawning in 3</small></div>
+</div>
+<div id="lights">
+  <div class="lamps" id="lampRow"><i></i><i></i><i></i></div>
+  <div class="rev" id="revBox">
+    <div class="rbar">
+      <div class="zone"></div>
+      <div class="danger"></div>
+      <div class="rfill" id="revFill"></div>
+    </div>
+    <div class="ltxt" id="lightTxt">Hold accelerate. Keep the bar in the green.</div>
+  </div>
+</div>
+
+<div id="touch" class="hidden">
+  <button class="tbtn" id="tL" aria-label="Steer left">Left</button>
+  <button class="tbtn" id="tR" aria-label="Steer right">Right</button>
+  <button class="tbtn" id="tB" aria-label="Brake">Brake</button>
+  <button class="tbtn" id="tD" aria-label="Drift">Drift</button>
+  <button class="tbtn" id="tT" aria-label="Turbo">Turbo</button>
+  <button class="tbtn" id="tP" aria-label="Pause">Pause</button>
+</div>
+<div id="rotateGate" class="hidden" role="status" aria-live="polite">
+  <div class="rotateBox">
+    <b>Rotate your device</b
+    ><span
+      >Hoverline uses landscape controls on touch screens. Turn your phone sideways to race.</span
+    >
+  </div>
+</div>
+
+<section id="menu" class="screen hidden">
+  <div class="menu-grid">
+    <div class="panel setup">
+      <h1>Hoverline<i></i></h1>
+      <p class="lede">
+        Hover-ship racing in your browser. Boost off pads, chain hits into combos, and take first.
+      </p>
+      <h2>Circuit</h2>
+      <div id="mCircuits" class="choices"></div>
+      <h2>Pilot</h2>
+      <div id="mPilots" class="chips"></div>
+      <div id="mPilotDetail"></div>
+      <div class="row2">
+        <div>
+          <h2>Rivals</h2>
+          <div id="mDiff" class="seg"></div>
+        </div>
+        <div>
+          <h2>Laps</h2>
+          <div id="mLaps" class="seg"></div>
+        </div>
+      </div>
+      <div class="startbar">
+        <div id="mRecords" class="records"></div>
+        <button id="btnStart" class="primary">Start race</button>
+      </div>
+    </div>
+    <aside class="panel side">
+      <h2 style="margin-top: 0">Controls</h2>
+      <div id="menuControls"></div>
+      <h2>Options</h2>
+      <div class="toggles">
+        <button class="tog" data-o="glow" data-label="Glow">Glow</button>
+        <button class="tog" data-o="shake" data-label="Camera shake">Camera shake</button>
+        <button class="tog" data-o="sound" data-label="Sound">Sound</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="pause" class="screen center hidden" aria-label="Paused">
+  <div class="pause-wrap">
+    <div class="pause-left">
+      <div class="pause-kicker">Hoverline // race suspended</div>
+      <h1>Paused<i></i></h1>
+      <nav class="pause-menu" aria-label="Pause menu">
+        <button id="pResume" class="pause-btn active">Continue</button>
+        <button id="pRestart" class="pause-btn">Restart race</button>
+        <button id="pMenu" class="pause-btn">Main menu</button>
+      </nav>
+    </div>
+    <aside class="pause-summary" aria-label="Race status">
+      <div class="pause-rule"></div>
+      <div class="pause-label">Circuit</div>
+      <strong id="pauseCircuitName">Cloudline</strong>
+      <div class="pause-stat">
+        <div class="pause-label">Lap</div>
+        <b id="pauseLapValue">1/3</b>
+      </div>
+      <div class="pause-stat">
+        <div class="pause-label">Position</div>
+        <b id="pausePositionValue">P1/5</b>
+      </div>
+      <div class="pause-stat">
+        <div class="pause-label">Pilot</div>
+        <b id="pausePilotValue">Nova Reyes</b>
+      </div>
+      <div class="pause-rule bottom"></div>
+    </aside>
+    <div class="pause-hint"><b>ESC</b> resume</div>
+  </div>
+  <div id="pauseControls" hidden></div>
+</section>
+
+<section id="results" class="screen center hidden">
+  <div class="panel results" id="resPanel">
+    <div class="res-head">
+      <div class="medal" id="resMedal">1</div>
+      <div>
+        <h1 id="resTitle">Results</h1>
+        <div class="records" id="resSub" style="margin: 4px 0 0"></div>
+      </div>
+    </div>
+    <ol id="resList"></ol>
+    <div class="statgrid" id="resStats"></div>
+    <button id="rAgain" class="primary">Race again</button>
+    <button id="rMenu" class="ghost">Change setup</button>
+  </div>
+</section>
+
+<div id="loading">Building circuit…</div>
+<div id="fatal">
+  <div>
+    <h1>Hoverline needs WebGL<i style="margin-left: auto; margin-right: auto"></i></h1>
+    <p class="lede" style="margin: 14px auto">
+      The 3D library could not load, or your browser has WebGL turned off. Check your connection,
+      then reload.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+{
+  "kind": "engineering verification, not detector or participant results",
+  "status": "passed",
+  "unitTests": { "passed": 37, "failed": 0 },
+  "javascriptSourceChecks": 91,
+  "productionBuild": {
+    "passed": true,
+    "modules": 97,
+    "entries": ["index.html", "research.html", "race.html", "evidence.html"]
+  },
+  "browserChecks": {
+    "uniqueTestsPassed": 5,
+    "fullSuitePassed": true,
+    "finalEvidenceFocusedRetestPassed": true,
+    "inputs": "Synthetic camera stream and known hand-coordinate fixtures. Game race rendering is disabled after world creation in timing-sensitive control tests."
+  },
+  "verifiedBehavior": [
+    "Matched source snapshots and raw/crop predictions are captured for one check.",
+    "Automatic gameplay training capture is suspended during evidence capture.",
+    "Five processing conditions replay identical frame IDs and timestamps.",
+    "Unreviewed accuracy is null and never displayed as a fabricated zero or passing result.",
+    "Missing reference-visible points count as PCK failures; hidden reference points are excluded.",
+    "Held values can contribute to output PCK but never to detected-only PCK and expire after 300 ms.",
+    "Manual reference matching is one-to-one and does not trust detector ordering.",
+    "Small-hand evaluation uses marked reference scale rather than predicted hand size.",
+    "Predictions remain hidden while reference points are placed; changing a reviewed photo invalidates its score until re-saved.",
+    "Reference independence must be explicitly declared; it is not automatically certified.",
+    "Review marks persist and portable check/report/CSV exports retain model identity and denominators.",
+    "A deliberately incorrect synthetic reference point lowers the score instead of producing an automatic SOP pass.",
+    "Existing calibration, pause/recovery, drift, ability, garage and race launch checks continue to pass."
+  ],
+  "notEstablished": [
+    "No YOLO checkpoint has been supplied or trained in this task.",
+    "No independent real-hand accuracy results or participant study have been collected.",
+    "The proposed learned ProgLoss/STAL changes are not implemented by this pipeline.",
+    "No SOP is automatically declared resolved.",
+    "Sparse visible-point review cannot establish hidden-finger correctness, identity-switch rate, action correctness or generalization.",
+    "Synthetic browser checks do not establish useful performance under normal graphics load."
+  ]
+}

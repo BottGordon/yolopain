@@ -1,0 +1,437 @@
+.simpleEvidence[data-embedded='true'] .topbar {
+  display: none;
+}
+.simpleEvidence main {
+  padding: 18px 25px 40px;
+  max-width: 1500px;
+}
+.simpleEvidence .evidenceTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #2c465c;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+.evidenceTabChoices,
+.reportActions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.evidenceTabChoices button {
+  background: transparent;
+  border-color: transparent;
+  color: #8ea9c1;
+  min-height: 38px;
+}
+.evidenceTabChoices button[aria-pressed='true'] {
+  border-color: #4b7a92;
+  background: #163247;
+  color: #a7eff9;
+}
+.reportActions button {
+  font-size: 11px;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+.simpleEvidence #pageStatus {
+  font-size: 11px;
+  color: #8daec8;
+  margin: 10px 0 14px;
+  min-height: 0;
+}
+.simpleEvidence .runFacts {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 15px 0 24px;
+}
+.simpleEvidence .runFacts strong {
+  font-size: 24px;
+}
+.simpleEvidence .reviewSection {
+  padding-top: 10px;
+  border: 0;
+}
+.simpleEvidence .reviewSection > .sectionHeading h2 {
+  font-size: 24px;
+  margin: 6px 0;
+}
+.simpleEvidence .reviewSection > .sectionHeading .eyebrow {
+  display: none;
+}
+.simpleEvidence .reviewSection > p {
+  font-size: 12px;
+  margin: 10px 0 15px;
+  max-width: 750px;
+}
+.simpleEvidence .check {
+  font-size: 11px;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.simpleEvidence .photoNavigation {
+  margin: 20px 0 14px;
+}
+.simpleEvidence .reviewLayout {
+  grid-template-columns: minmax(0, 1.65fr) minmax(240px, 1fr);
+  gap: 20px;
+}
+.simpleEvidence .annotationControls {
+  gap: 10px;
+}
+.simpleEvidence .annotationControls label {
+  font-size: 11px;
+}
+.simpleEvidence .pointInstruction {
+  font-size: 15px;
+}
+.simpleEvidence #annotationCount {
+  font-size: 11px;
+  margin: 0;
+}
+.simpleEvidence #referenceStatus {
+  font-size: 11px;
+}
+.simpleEvidence .caption {
+  font-size: 10px;
+}
+.simpleEvidence .photoStage {
+  border-color: #385c75;
+}
+.landmarkTip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #2a4c65;
+  border-radius: 8px;
+  background: #101f31;
+  padding: 8px;
+}
+.landmarkTip svg {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+.landmarkTip strong {
+  font-size: 14px;
+  color: #ffd085;
+}
+.landmarkTip p {
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+  color: #8da9c1;
+}
+.evidenceContinue {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+.evidenceMore {
+  border: 1px solid #29455c;
+  background: #0d1c2c;
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin: 20px 0;
+}
+.evidenceMore > summary {
+  cursor: pointer;
+  color: #92bbd4;
+  font-size: 12px;
+}
+.evidenceMore > section {
+  padding: 18px 0;
+  border: 0;
+}
+.evidenceMore .scope {
+  font-size: 11px;
+}
+.evidenceMore p {
+  font-size: 12px;
+}
+.evidenceMore .toolbar {
+  margin-top: 15px;
+}
+.evidenceMore > #modelFact,
+.evidenceMore > div:last-child {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.simpleEvidence .resultCards {
+  margin: 20px 0;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+.simpleEvidence .resultCards article {
+  padding: 17px;
+  display: none;
+}
+.simpleEvidence .resultCards[data-scenario='stationary'] article:nth-child(1),
+.simpleEvidence .resultCards[data-scenario='small'] article:nth-child(2),
+.simpleEvidence .resultCards[data-scenario='overlap'] article:nth-child(3),
+.simpleEvidence .resultCards[data-all='true'] article {
+  display: block;
+}
+.simpleEvidence .resultCards[data-all='true'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.allComparisons {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  color: #91aec5;
+}
+.allComparisons input {
+  width: auto;
+  accent-color: #77e4f7;
+}
+.simpleEvidence .resultCards h2 {
+  font-size: 18px;
+}
+.simpleEvidence .pair {
+  margin: 14px 0;
+}
+.simpleEvidence .pairLabel {
+  font-size: 11px;
+}
+.simpleEvidence .pairValues strong {
+  font-size: 22px;
+}
+.simpleEvidence .pairFoot {
+  font-size: 10px;
+}
+.simpleEvidence .advancedExplanation {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.photoReplay {
+  padding: 10px 0 20px;
+}
+.photoReplay h2 {
+  font-size: 22px;
+  margin: 5px 0;
+}
+.photoReplay > .sectionHeading .eyebrow {
+  font-size: 10px;
+}
+.photoReplay > .sectionHeading button {
+  font-size: 11px;
+}
+.replayControls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0 14px;
+}
+.replayControls label {
+  flex: 1;
+  min-width: 110px;
+  font-size: 11px;
+}
+.replayControls button {
+  min-width: 80px;
+}
+.replayPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.replayPair h3 {
+  font-size: 14px;
+  color: #c2e4f4;
+  margin: 5px 0 8px;
+}
+.replayViewport {
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  border: 1px solid #385b73;
+  background: #020a13;
+  border-radius: 8px;
+}
+.replayViewport canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 50%;
+}
+.replayTimeline {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-top: 15px;
+}
+.replayTimeline input {
+  flex: 1;
+  accent-color: #77e4f7;
+}
+.replayTimeline span {
+  font-size: 11px;
+  color: #a3c4dc;
+  white-space: nowrap;
+}
+.replayNote {
+  font-size: 11px;
+}
+.evidenceHistory {
+  padding: 15px 0;
+}
+.historyFilters {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.historyFilters label {
+  flex: 1;
+  min-width: 180px;
+}
+.historyFilters input {
+  width: 100%;
+  min-height: 42px;
+  background: #0b1726;
+  border: 1px solid #36536b;
+  border-radius: 6px;
+  color: #e4f6ff;
+  padding: 10px;
+  font: inherit;
+}
+.checkHistoryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 12px 0;
+  padding: 18px;
+  background: #102033;
+  border: 1px solid #2a4a64;
+  border-radius: 8px;
+}
+.checkHistoryCard > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.checkHistoryCard strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.checkHistoryCard span,
+.checkHistoryCard small {
+  font-size: 11px;
+  color: #91b0ca;
+}
+.historyActions {
+  display: flex;
+  gap: 7px;
+}
+.historyEmpty {
+  padding: 30px;
+  border: 1px dashed #36566f;
+  border-radius: 9px;
+}
+.simpleEvidence[data-evidence-tab='review'] .photoReplay,
+.simpleEvidence[data-evidence-tab='review'] .allComparisons,
+.simpleEvidence[data-evidence-tab='review'] .resultCards,
+.simpleEvidence[data-evidence-tab='review'] .evidenceMore,
+.simpleEvidence[data-evidence-tab='review'] .evidenceHistory {
+  display: none;
+}
+.simpleEvidence[data-evidence-tab='compare'] .reviewSection,
+.simpleEvidence[data-evidence-tab='compare'] .evidenceHistory {
+  display: none;
+}
+.simpleEvidence[data-evidence-tab='history'] #evidenceWorkspace,
+.simpleEvidence:not([data-evidence-tab='history']) .evidenceHistory {
+  display: none;
+}
+.simpleEvidence[data-evidence-tab='history'] #emptyState {
+  display: none;
+}
+.simpleEvidence .empty {
+  margin: 20px auto;
+  padding: 35px 20px;
+}
+.simpleEvidence .notesSection > h2 {
+  font-size: 16px;
+}
+@media (max-width: 1100px) {
+  .simpleEvidence .resultCards,
+  .simpleEvidence .resultCards[data-all='true'] {
+    grid-template-columns: 1fr;
+  }
+  .simpleEvidence .pair {
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+    padding-right: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .simpleEvidence main {
+    padding: 12px 12px 30px;
+  }
+  .simpleEvidence .evidenceTabs {
+    gap: 9px;
+  }
+  .evidenceTabChoices {
+    gap: 3px;
+  }
+  .evidenceTabChoices button {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  .reportActions {
+    width: 100%;
+  }
+  .reportActions button {
+    flex: 1;
+  }
+  .simpleEvidence .runFacts {
+    gap: 8px;
+  }
+  .simpleEvidence .runFacts strong {
+    font-size: 21px;
+  }
+  .simpleEvidence .runFacts small {
+    font-size: 10px;
+  }
+  .simpleEvidence .reviewLayout {
+    grid-template-columns: 1fr;
+  }
+  .replayPair {
+    grid-template-columns: 1fr;
+  }
+  .simpleEvidence .pair {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .checkHistoryCard {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .landmarkTip svg {
+    width: 85px;
+    height: 85px;
+  }
+  .replayTimeline {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .evidenceContinue {
+    flex-wrap: wrap;
+  }
+  .simpleEvidence .evidenceMore .toolbar > * {
+    min-width: 140px;
+  }
+  .simpleEvidence .sectionHeading {
+    flex-wrap: wrap;
+  }
+}

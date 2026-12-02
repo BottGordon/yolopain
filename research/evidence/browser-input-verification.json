@@ -1,0 +1,17 @@
+{
+  "type": "Engineering integration test",
+  "source": "Repeated public two-hand photograph as a fake camera",
+  "landmarks": 42,
+  "gameInput": {
+    "steer": 0,
+    "throttle": 1,
+    "brake": 0,
+    "drift": false
+  },
+  "recordedFrames": 3,
+  "export": true,
+  "stop": true,
+  "errors": [],
+  "missing": [],
+  "limits": "This checks the actual game input module in a small fixture. It does not render the race or establish gameplay throughput, YOLO accuracy or participant results."
+}

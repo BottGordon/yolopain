@@ -1,0 +1,24 @@
+{
+  "type": "Engineering workflow verification",
+  "javascriptUnitTests": 24,
+  "browserTests": 4,
+  "sourceSyntaxFiles": 86,
+  "buildModules": 92,
+  "allPassed": true,
+  "trackingLossPause": true,
+  "ordinaryResumeBlockedDuringRecovery": true,
+  "freshRecalibrationRequired": true,
+  "resumeCountdownMs": 5000,
+  "lossDuringCountdownRestartsCalibration": true,
+  "racePositionTimeAndSessionPreserved": true,
+  "cameraStopRecovery": true,
+  "gestureDriftReachesActualPhysics": true,
+  "gestureAbilityReachesPilotMechanic": true,
+  "abilityCooldownRespected": true,
+  "gestureGuide": {
+    "drift": "Preview left thumb-middle pinch, held while steering at speed",
+    "ability": "Preview right thumb-middle pinch once, release before next action"
+  },
+  "dataExportJpegAndMetadataChecks": true,
+  "limits": "Browser checks use synthetic camera frames and hand predictions. Race rendering and CSS effects are disabled in software-GPU CI; this does not measure normal graphics-load throughput or real gesture-recognition accuracy. Existing trained-model and participant-study limitations still apply."
+}

@@ -1,0 +1,21 @@
+{
+  "type": "Engineering integration test",
+  "twoHandSource": "Repeated public two-hand photograph through real MediaPipe fallback",
+  "oneHandSource": "Synthetic worker fixture",
+  "countdownMinimumMs": 5000,
+  "observedStartElapsedMs": 5238,
+  "automaticallyCalibratedAndArmed": true,
+  "gameInput": {
+    "steer": 0,
+    "throttle": 1,
+    "brake": 0,
+    "drift": false
+  },
+  "cancellation": true,
+  "cameraStopCancels": true,
+  "oneHandCannotArm": true,
+  "settingsChangeCancels": true,
+  "errors": [],
+  "missing": [],
+  "limits": "Uses the actual game input module in a small fixture. Does not render a full race or establish gameplay throughput, YOLO accuracy or participant results."
+}

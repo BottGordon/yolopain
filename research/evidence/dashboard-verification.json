@@ -1,0 +1,72 @@
+{
+  "kind": "Software engineering verification only; not detector accuracy or participant findings",
+  "date": "2026-10-22",
+  "status": "passed",
+  "javascriptSourceChecks": 101,
+  "javascriptUnitTests": {
+    "passed": 41,
+    "failed": 0
+  },
+  "pythonTests": {
+    "setupApiWithMockAdapter": 4,
+    "adapterGeometry": 3,
+    "datasetPreparation": 4,
+    "totalPassed": 11
+  },
+  "browserChecks": {
+    "uniqueWorkflowsPassed": 6,
+    "verificationRuns": "Dashboard and evidence workflows passed; final garage, race and collection checks passed; recovery passed its final focused check after correcting the timer-observation assertion.",
+    "inputs": "Synthetic canvas camera stream and known coordinate fixtures. No real participant data or YOLO checkpoint.",
+    "graphics": "Timing/control checks release software WebGL contexts after creating the real game world. Physics, calibration, abilities, data collection and the 300 ms watchdog remain active. This does not establish normal-load graphics performance.",
+    "workflows": [
+      "Dashboard photo correction, approval/rejection, persistence, split dataset export and actual CSV chart values",
+      "Same-page SOP capture, independent manual references, score invalidation, history search, matched-photo comparison and PDF/ZIP exports",
+      "Garage and customization persistence",
+      "Distinct pilot ships, ability, pause and return navigation",
+      "Hand-loss pause, fresh recalibration, five-second resume timer, interrupted countdown, drift and pilot ability",
+      "Fresh calibration on race/restart, navigation pauses the race, gameplay-only photo capture and backup"
+    ]
+  },
+  "productionBuild": {
+    "passed": true,
+    "modules": 106,
+    "entries": [
+      "index.html",
+      "research.html",
+      "race.html",
+      "evidence.html"
+    ]
+  },
+  "exports": {
+    "reviewedDataset": "Browser-generated synthetic export passed the separate format/path/leakage audit; train and validation source photos and YOLO labels were present.",
+    "pdf": "Browser-generated five-page report parsed successfully and every page was visually checked. Missing measurements remain unmeasured.",
+    "defensePack": "ZIP integrity checked; contains PDF, CSV, report JSON and evaluation recording with source photos/reference marks."
+  },
+  "visualInspection": {
+    "desktop": [
+      1440,
+      1366
+    ],
+    "phoneWidth": 390,
+    "screens": "Game/camera, next-step overview, photo gallery/editor, training setup/log, guided tests, reference review, comparisons, history and empty results."
+  },
+  "notEstablished": [
+    "No trained YOLO checkpoint has been supplied or trained in this task.",
+    "No real-hand accuracy result or participant study is established by these checks.",
+    "The planned learned ProgLoss/STAL enhancement is not implemented by this inference pipeline.",
+    "No SOP is automatically declared resolved.",
+    "Actual webcam/model/gameplay performance under normal graphics load still requires testing on the defense computer."
+  ],
+  "sourceSha256": {
+    "backend/app.py": "baf6e078357d61b4c378e6494f52936bf061d928a84c80ed0e19121ab9a31d6b",
+    "backend/model_adapter.py": "c9729afe64537558b440f3e49622ee11e2ad2fc702909039d905b7e051cb0339",
+    "src/vision/dashboard/data.js": "754879b8c008d4822715ade9a5151d440227bab523acea9c355d8003c1d993fe",
+    "src/vision/dashboard/dataset.js": "9bc1eca13a84bfb5e6b8ffb39918963117c9afca81a6526ad06aa31c82085732",
+    "src/vision/dashboard/evidence-workspace.js": "8710cd1826ce681f3f26abe1ceee517821da1a49a6dd4144df7931801220facd",
+    "src/vision/dashboard/main.js": "445a2e72de0996603627b3176bd10bddf4e44e0765e0514ab246871f4daa1a64",
+    "src/vision/dashboard/report.js": "ea001ca0fde93682c50e425291844e53ae2952401fd357e757848a136ab8c33a",
+    "src/vision/dashboard/training.js": "443ecf86f00a18171174a69d1cfea863f3308cbdb42964bc10b25e46306869ce",
+    "src/vision/dashboard/ui.js": "06703ff0efb6b294de102592bdadf9cad56dd4263b82aadde01b197c6192dded",
+    "src/vision/lab.js": "6ef47a1e087301183dd43e9e6f896bdeac250a13c03cbc264537e062198d3f7f"
+  }
+}

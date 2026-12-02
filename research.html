@@ -1,0 +1,298 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hoverline | Trained YOLOv26 Model Preview</title>
+  </head>
+  <body class="driving">
+    <header>
+      <a href="./research.html">HOVERLINE <small>GESTURE LAB</small></a>
+      <span class="liveLabel"
+        >TRAINED YOLOv26 MODEL<br /><span id="collectionBadge"
+          >Collection: waiting for race</span
+        ></span
+      >
+    </header>
+    <section id="gameShell">
+      <iframe
+        id="gameFrame"
+        src="./index.html?embedded=1"
+        title="Hoverline game"
+        allow="autoplay; fullscreen"
+      ></iframe>
+      <aside id="drivingGuide" aria-labelledby="drivingGuideTitle">
+        <div class="guideHeading">
+          <h2 id="drivingGuideTitle">HAND CONTROLS</h2>
+          <span>Left / right = mirrored camera preview</span>
+        </div>
+        <dl class="guideActions">
+          <div>
+            <dt>Steer</dt>
+            <dd>Tilt both palms like a steering wheel</dd>
+          </div>
+          <div>
+            <dt>Accelerate</dt>
+            <dd>Automatic with both hands visible; release brake</dd>
+          </div>
+          <div>
+            <dt>Brake</dt>
+            <dd>Left: thumb + index pinch</dd>
+          </div>
+          <div>
+            <dt>Drift</dt>
+            <dd>Left: hold thumb + middle pinch while turning at speed</dd>
+          </div>
+          <div>
+            <dt>Turbo</dt>
+            <dd>Right: thumb + index pinch once</dd>
+          </div>
+          <div>
+            <dt>Pilot ability</dt>
+            <dd>Right: thumb + middle pinch once</dd>
+          </div>
+        </dl>
+        <p>Release the right pinch between actions. Ability cooldowns apply.</p>
+      </aside>
+      <section
+        id="raceCalibration"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calibrationTitle"
+      >
+        <p class="eyebrow">REQUIRED BEFORE EVERY RACE</p>
+        <h2 id="calibrationTitle">Show both hands</h2>
+        <p id="calibrationHelp">
+          Keep your palms facing the camera, apart and level. The race will start after calibration.
+        </p>
+        <strong id="calibrationProgress" role="status">Preparing camera…</strong>
+        <div class="actions">
+          <button id="retryCalibration">Try calibration again</button>
+          <button id="cancelCalibration">Back to selection</button>
+        </div>
+      </section>
+    </section>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">TRAINED YOLOv26 MODEL</p>
+        <h1>Dual-component hand control.</h1>
+        <p>
+          The intended system uses a trained YOLOv26 hand-pose model to map palm and finger
+          coordinates to the completed racing game. MediaPipe temporarily supplies landmarks for
+          this preview; its results are not YOLOv26 results.
+        </p>
+      </div>
+      <section class="setup">
+        <label
+          >Model route<select id="backend">
+            <option value="mediapipe">Trained YOLOv26 Model - demo preview (MediaPipe temporary)</option>
+            <option value="yolo">Trained YOLOv26 Model - connected hand checkpoint</option>
+          </select></label
+        ><label
+          >Participant ID<input
+            id="participant"
+            maxlength="40"
+            aria-label="Anonymous participant ID" /></label
+        ><label>Trial ID<input id="trial" value="P01_gameplay_01" /></label
+        ><label
+          >Expected hands<select id="expected">
+            <option value="2">2</option>
+            <option value="1">1</option>
+            <option value="0">0 · exclude from coverage</option>
+          </select></label
+        ><button id="start">Start camera</button><button id="stop" disabled>Stop camera</button>
+      </section>
+      <p id="notice" role="status">Camera is off. The Trained YOLOv26 Model is the target system. MediaPipe temporarily supplies landmarks for this playable preview; no YOLOv26 result is measured here.</p>
+      <section class="views">
+        <article>
+          <div class="viewLabel">
+            <h2>Trained YOLOv26 Model · target landmarks</h2>
+            <span id="rawCount">0 detected</span>
+          </div>
+          <div class="camera">
+            <video id="video" autoplay playsinline muted></video
+            ><canvas id="rawCanvas" width="640" height="480"></canvas>
+          </div>
+        </article>
+        <article>
+          <div class="viewLabel">
+            <h2>Trained YOLOv26 Model · target game-control output</h2>
+            <span id="enhCount">Waiting for model</span>
+          </div>
+          <div class="camera">
+            <canvas id="enhCanvas" width="640" height="480"></canvas>
+          </div>
+          <p>Target output: 21 hand landmarks for palm and finger coordinate mapping. Current preview provider: MediaPipe until the trained YOLOv26 hand checkpoint is connected.</p>
+        </article>
+      </section>
+      <section class="settings">
+        <label><input id="smooth" type="checkbox" checked />Prototype comparison: separate palm and finger output smoothing</label>
+        <label><input id="roi" type="checkbox" />Prototype comparison: small-hand crop refinement (not the P2 path)</label>
+        <label><input id="continuity" type="checkbox" checked />Prototype comparison: hold missing output for at most 300 ms</label>
+        <p>These post-detection controls do not implement the proposed YOLOv26 training changes. Blue: raw coordinate; green: detected coordinate; orange: held estimate.</p>
+      </section>
+      <section class="sopLive" aria-label="Prototype processing status">
+        <article><span>Palm/finger output smoothing</span><strong id="sop1State">Waiting for camera</strong><small>Prototype coordinate stabilization only</small></article>
+        <article><span>Small-hand crop refinement</span><strong id="sop2State">OFF</strong><small id="sop2Detail">The crop pass is a prototype comparison, not the proposed P2 architecture</small></article>
+        <article><span>Short coordinate hold</span><strong id="sop3State">Waiting for camera</strong><small>Orange points are held estimates, up to 300 ms; hidden landmarks are not inferred</small></article>
+      </section>
+      
+      <section class="metrics">
+        <!-- Measurements are activity/coverage indicators, not accuracy verdicts. -->
+        <article>
+          <span>Inference throughput</span><strong id="fps">—</strong
+          ><small>processed frames / second</small>
+        </article>
+        <article>
+          <span>Pipeline p95</span><strong id="latency">—</strong
+          ><small>capture request to coordinate output</small>
+        </article>
+        <article>
+          <span>Detected coverage</span><strong id="coverage">—</strong
+          ><small>not recognition accuracy</small>
+        </article>
+        <article>
+          <span>Held coverage</span><strong id="held">—</strong
+          ><small>estimates shown separately</small>
+        </article>
+      </section>
+      <section class="evidenceCapture">
+        <h2>Trained YOLOv26 Model · research checks</h2>
+        <p id="evidenceBackend">Trained YOLOv26 Model - demo preview not started</p>
+        <p>
+          Record a 10-second prototype check. The same frames are compared with each post-detection
+          feature on and off. Source photos stay on this computer for manual review. These checks
+          do not yet run the proposed YOLOv26 training changes.
+        </p>
+        <label
+          >Test scenario<select id="evidenceScenario">
+            <option value="stationary">SOP 1 - Palm/finger localization with visible hands</option>
+            <option value="small">SOP 2 - Small visible fingertips</option>
+            <option value="overlap">SOP 3 - Finger occlusion and self-occlusion</option>
+          </select></label
+        >
+        <p id="evidenceInstruction">
+          Use the menu or pause for a repeatable test. Keep both hands level and still for the full
+          recording.
+        </p>
+        <div class="actions">
+          <button id="evidenceStart" disabled>Record 10-second check</button
+          ><button id="evidenceFinish" disabled>Finish early</button>
+        </div>
+        <p id="evidenceStatus" role="status" aria-live="polite">
+          Not tested · no accuracy measurements yet
+        </p>
+        <div class="actions">
+          <a
+            id="evidenceOpen"
+            class="buttonLink"
+            href="./evidence.html"
+            target="_blank"
+            rel="noopener"
+            >Open SOP evidence</a
+          >
+          <button id="evidenceDownload" disabled>Download check JSON</button>
+        </div>
+        <p class="footnote">Indicators show prototype software activity. Accuracy needs independent reference review. MediaPipe is the temporary preview provider. A YOLOv26 model result requires a verified trained hand checkpoint. Current controls compare output smoothing, crop refinement, and short coordinate holding; they do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.</p>
+      </section>
+      <section class="controls">
+        <h2>Drive with your hands</h2>
+        <p>
+          Every new race and restart automatically asks you to calibrate. Raise both hands during
+          the five-second countdown, palms facing the camera, apart and level. The race starts
+          automatically after calibration. Tilt to steer. Pinch on the preview left to brake; pinch
+          on the preview right once for turbo.
+        </p>
+        <p>
+          Tracking loss pauses the race. Show both hands to recalibrate, then keep them visible
+          through the five-second resume countdown.
+        </p>
+        <table class="gestureGuide">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Hand gesture in camera preview</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Steer</td>
+              <td>Tilt both palms like a steering wheel</td>
+            </tr>
+            <tr>
+              <td>Brake</td>
+              <td>Left side: thumb + index pinch</td>
+            </tr>
+            <tr>
+              <td>Drift</td>
+              <td>Left side: hold thumb + middle pinch while turning at speed</td>
+            </tr>
+            <tr>
+              <td>Turbo</td>
+              <td>Right side: thumb + index pinch once</td>
+            </tr>
+            <tr>
+              <td>Pilot ability</td>
+              <td>Right side: thumb + middle pinch once</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Release the right-hand pinch fully before requesting another turbo or ability. Ability
+          cooldowns still apply.
+        </p>
+        <div class="actions">
+          <button id="soloStart" disabled>Start hand driving (5s)</button>
+          <button id="disarm">Stop hand driving</button>
+        </div>
+        <p id="controlStatus" role="status" aria-live="polite">Disarmed · hand controls OFF</p>
+        <details>
+          <summary>Manual calibration</summary>
+          <div class="actions">
+            <button id="calibrate" disabled>Calibrate neutral</button>
+            <button id="arm" disabled>Arm controls</button>
+          </div>
+        </details>
+      </section>
+      <section class="training">
+        <h2>Gameplay training data</h2>
+        <label class="collectionOption"
+          ><input id="collectData" type="checkbox" checked /> Collect camera images and hand
+          predictions while racing</label
+        >
+        <p>
+          Saved on this computer at up to 2 images per second. Collection pauses in menus and when
+          the game is paused. Review and correct predicted labels before training.
+        </p>
+        <p id="dataStatus" role="status">Opening local training storage…</p>
+        <div class="actions">
+          <button id="exportDataset" disabled>Export training data ZIP</button>
+        </div>
+        <details>
+          <summary>Storage options</summary>
+          <button id="clearDataset" disabled>Delete saved training data</button>
+        </details>
+      </section>
+      <section class="recording">
+        <h2>Collect your evidence</h2>
+        <p>
+          Keep detector and task fixed across comparisons. Export raw and enhanced coordinates,
+          timing and settings. This manual trial export is separate from the automatic gameplay
+          image collection above. Independent reference annotations are required for accuracy.
+        </p>
+        <div class="actions">
+          <button id="record" disabled>Start trial</button
+          ><button id="csv" disabled>Export measurements CSV</button
+          ><button id="json" disabled>Export coordinates JSON</button>
+        </div>
+      </section>
+      <p class="footnote">
+        This implementation changes the coordinate and control pipeline. It does not modify a YOLO
+        backbone, STAL or ProgLoss. Held coordinates are estimates. Rehearse on the defense computer
+        before presenting.
+      </p>
+    </main>
+    <script type="module" src="/src/vision/lab.js"></script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+<section id="garage" class="screen exp-screen" aria-label="Ship garage" hidden>
+  <header class="exp-heading">
+    <div>
+      <div class="eyebrow">Hoverline // flight workshop</div>
+      <h2>Your ship.<br /><em>Your signature.</em></h2>
+    </div>
+    <button class="exp-button" id="garageBack">Back</button>
+  </header>
+  <div class="garage-layout">
+    <div class="garage-stage">
+      <div class="garage-pilotstrip" id="garagePilots" aria-label="Choose garage pilot"></div>
+      <div id="garageViewport" aria-label="Interactive customized ship preview"></div>
+      <div class="garage-caption">
+        <span id="garagePilotName">Lia</span><span id="garageChassis">Swept chassis</span>
+      </div>
+      <small class="garage-drag">Drag to rotate // changes save automatically</small>
+    </div>
+    <aside class="garage-controls">
+      <div class="eyebrow">Livery / <span id="garageNumberCaption">01</span></div>
+      <h3>Make it yours.</h3>
+      <div class="garage-group">
+        <label>Hull paint</label>
+        <div class="swatch-list" id="paintChoices"></div>
+      </div>
+      <div class="garage-group">
+        <label>Engine trail</label>
+        <div class="swatch-list" id="trailChoices"></div>
+      </div>
+      <div class="garage-group">
+        <label>Exhaust effect</label>
+        <div class="effect-list" id="effectChoices"></div>
+      </div>
+      <div class="garage-number">
+        <label for="shipNumber">Race number <small>01 — 99</small></label
+        ><input id="shipNumber" type="number" min="1" max="99" value="1" inputmode="numeric" />
+      </div>
+      <div class="garage-voice">
+        <span>Engine signature</span><strong id="garageVoice"></strong
+        ><button class="exp-link" id="previewEngine">Listen ↗</button>
+      </div>
+      <p class="exp-muted" id="garageLockHint">
+        Earn new finishes, paints and trails in Challenges.
+      </p>
+      <button class="exp-button exp-primary" id="garageDone">Ready to fly ↗</button>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,4 @@
+train: ./dataset/train/images
+val: ./dataset/val/images
+nc: 2
+names: ["palm", "finger"]

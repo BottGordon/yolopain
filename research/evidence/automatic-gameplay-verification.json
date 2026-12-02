@@ -1,0 +1,26 @@
+{
+  "type": "Engineering integration test",
+  "source": "Repeated public two-hand photograph via fake webcam, real MediaPipe inference",
+  "automaticPanels": true,
+  "automaticCamera": true,
+  "requiredCalibration": true,
+  "detectedLandmarks": 42,
+  "collectedJpegFrames": 3,
+  "gameInput": {
+    "steer": 0,
+    "throttle": 1,
+    "brake": 0,
+    "drift": false
+  },
+  "export": true,
+  "errors": [],
+  "limits": "The actual race flow and physics/input run, but race rendering was disabled after world creation to avoid software-WebGL resource contention. This does not measure normal graphics-load gameplay performance, YOLO accuracy or participant results.",
+  "automatedChecks": {
+    "javascriptUnitTests": 19,
+    "pythonTests": 7,
+    "browserTests": 3,
+    "allPassed": true,
+    "exportArchiveCrcAndJpegDecoding": true,
+    "perRaceSessionPersistence": true
+  }
+}
