@@ -469,7 +469,8 @@ function accept(result) {
   if (!soloStart)
     $('controlStatus').textContent =
       `${armed ? 'Armed · ' + command.status : 'Disarmed'} · steering ${command.steer.toFixed(2)} · throttle ${command.throttle} · brake ${command.brake}`;
-  draw($('rawCanvas'), raw.hands, true, '#8bb7ff');
+  if (document.querySelector('.cameraDock')?.dataset.cameraMode === 'both')
+    draw($('rawCanvas'), raw.hands, true, '#8bb7ff');
   draw($('enhCanvas'), out.hands, true, '#75e8f8');
   updateSopIndicators(out, result);
   dashboard?.sync();
@@ -595,9 +596,11 @@ async function tick(now) {
         if (generation === cameraGeneration) busy = false;
         return;
       }
-      const image = await encodeBitmap(bitmap);
-      if (token) pendingSample = { token, timestampMs, image };
-      if (evidenceTicket) pendingEvidence = { ticket: evidenceTicket, timestampMs, image };
+      if (token || evidenceTicket) {
+        const image = await encodeBitmap(bitmap);
+        if (token) pendingSample = { token, timestampMs, image };
+        if (evidenceTicket) pendingEvidence = { ticket: evidenceTicket, timestampMs, image };
+      }
       worker.postMessage({ type: 'frame', bitmap, timestampMs, roi: cropRequested }, [bitmap]);
     } else {
       capture.width = $('video').videoWidth;
