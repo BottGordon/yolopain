@@ -30,7 +30,7 @@ The first problem concerns palm and finger coordinate precision. The second conc
 | SOP | Proposed paper intervention | Current prototype status and needed evaluation |
 |---|---|---|
 | 1 Palm/finger localization | Differentiable coordinate loss with separate palm and fingertip weights | Not implemented in the model. Implement, train, and compare separate held-out palm/fingertip error and misses. |
-| 2 Small visible fingertips | Add a stride-4 P2 feature path for fine spatial detail | Not implemented in the model. Evaluate small visible fingertip localization, missed detections, and compute cost. |
+| 2 Small visible fingertips | Add a stride-4 P2 feature path for fine spatial detail | Implemented as a four-level P2-P5 YOLO26-Pose configuration in `research/yolo26n-pose-p2.yaml`. It still requires training and held-out evaluation of small visible fingertip localization, missed detections, and compute cost. |
 | 3 Occlusion/self-occlusion | Synthetic occlusion training, reliable occluded-point supervision, and 2D bone-vector supervision | Not implemented in the model. Evaluate occluded and visible points separately, including misses and reacquisition. |
 
 The frontend’s smoothing, crop refinement, and short coordinate holding are prototype controls. They are not the interventions in this table.

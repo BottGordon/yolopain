@@ -964,3 +964,45 @@ button:focus-visible {
     min-height: max-content;
   }
 }
+@media (max-height: 500px) {
+  .welcome-inner {
+    padding: 12px 20px;
+  }
+  .welcome-brand h1 {
+    font-size: clamp(38px, 11vh, 58px);
+  }
+  .welcome-brand p {
+    margin-top: 5px;
+  }
+  .welcome-menu {
+    gap: 3px;
+    margin-top: 12px;
+  }
+  .welcome-action {
+    padding: 2px 18px;
+    font-size: clamp(20px, 6vh, 30px);
+    line-height: 1.05;
+  }
+  .welcome-bar {
+    height: 40px;
+    min-height: 0;
+  }
+}
+@media (max-height: 320px) {
+  .welcome-top,
+  .welcome-brand,
+  .welcome-keys {
+    display: none;
+  }
+  .welcome-inner {
+    padding: 0 12px;
+  }
+  .welcome-menu {
+    gap: 0;
+    margin-top: 0;
+  }
+  .welcome-action {
+    padding: 2px 16px;
+    font-size: clamp(18px, 10vh, 28px);
+  }
+}

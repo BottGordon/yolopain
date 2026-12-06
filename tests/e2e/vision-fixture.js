@@ -53,7 +53,9 @@ export async function mockHandDetector(page) {
           const h=raw[mode==='drift'||mode==='brake'?1:0],tip=mode==='turbo'||mode==='brake'?8:12;
           h.points[tip]={...h.points[4],x:h.points[4].x+0.005};
         }
-        postMessage({type:'result',raw,enhanced:raw,timestampMs:d.timestampMs,fullFrameMs:0,detectorMs:0,backend:'synthetic test fixture'});
+        const enhanced=raw.map(h=>({...h,points:h.points.map(p=>({...p}))}));
+        if(d.roi&&enhanced[0])enhanced[0].points[8].x+=0.002;
+        postMessage({type:'result',raw,enhanced,crops:d.roi?[{x:0,y:0,width:1,height:1}]:[],timestampMs:d.timestampMs,fullFrameMs:1,detectorMs:d.roi?2:1,backend:'synthetic test fixture'});
       }};`,
     }),
   );

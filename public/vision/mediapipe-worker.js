@@ -1,5 +1,26 @@
 /* Classic worker is required by this MediaPipe WASM loader. */
-let detector, cropDetector;
+let detector, cropDetector, makeCropDetector;
+async function createDetector(HandLandmarker, files, options, runningMode) {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    try {
+      const instance = await HandLandmarker.createFromOptions(files, {
+        ...options,
+        baseOptions: { ...options.baseOptions, delegate: 'GPU' },
+        runningMode,
+        canvas: new OffscreenCanvas(1, 1),
+      });
+      console.info('MediaPipe detector is using the GPU delegate.');
+      return instance;
+    } catch (error) {
+      console.warn('MediaPipe GPU delegate unavailable; falling back to CPU.', error);
+    }
+  } else console.warn('OffscreenCanvas unavailable; using the CPU delegate.');
+  return HandLandmarker.createFromOptions(files, {
+    ...options,
+    baseOptions: { ...options.baseOptions, delegate: 'CPU' },
+    runningMode,
+  });
+}
 const center = (ps) => {
   const a = [0, 5, 9, 13, 17].map((i) => ps[i]);
   return { x: a.reduce((s, p) => s + p.x, 0) / 5, y: a.reduce((s, p) => s + p.y, 0) / 5 };
@@ -26,14 +47,8 @@ self.onmessage = async ({ data: d }) => {
           minHandPresenceConfidence: 0.5,
           minTrackingConfidence: 0.5,
         };
-      detector = await HandLandmarker.createFromOptions(files, {
-        ...options,
-        runningMode: 'VIDEO',
-      });
-      cropDetector = await HandLandmarker.createFromOptions(files, {
-        ...options,
-        runningMode: 'IMAGE',
-      });
+      detector = await createDetector(HandLandmarker, files, options, 'VIDEO');
+      makeCropDetector = () => createDetector(HandLandmarker, files, options, 'IMAGE');
       self.postMessage({ type: 'ready' });
     } else if (d.type === 'frame') {
       const start = performance.now(),
@@ -41,6 +56,7 @@ self.onmessage = async ({ data: d }) => {
         fullFrameMs = performance.now() - start;
       const enhanced = raw.map((h) => ({ ...h, points: h.points.map((p) => ({ ...p })) })),
         crops = [];
+      if (d.roi && raw.length && !cropDetector) cropDetector = await makeCropDetector();
       if (d.roi)
         for (let i = 0; i < raw.length; i++) {
           const xs = raw[i].points.map((p) => p.x),
@@ -90,7 +106,7 @@ self.onmessage = async ({ data: d }) => {
         timestampMs: d.timestampMs,
         fullFrameMs,
         detectorMs: performance.now() - start,
-        backend: 'YOLOv26 demonstration',
+        backend: 'MediaPipe temporary demo provider',
       });
     }
   } catch (e) {

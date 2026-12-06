@@ -153,6 +153,9 @@ export function buildEvidencePdf(report) {
     backend = String(m.detector?.backend || '').toLowerCase().includes('mediapipe')
       ? 'MediaPipe temporary preview provider'
       : m.detector?.backend || 'Unknown provider';
+  const cropMethod = backend.toLowerCase().includes('mediapipe')
+    ? 'MediaPipe ROI upscaling proxy (not P2)'
+    : 'Crop refinement only';
   pdf.pageStart('SOP measurement report');
   pdf.paragraph(
     'Recorded evidence from the same camera frames, compared with separate processing features.',
@@ -211,7 +214,7 @@ export function buildEvidencePdf(report) {
     'Fingertip PCK for reference-small hands',
     r.raw.accuracy.smallTips.detectedPCK,
     r.crop.accuracy.smallTips.detectedPCK,
-    'Crop only',
+    cropMethod,
   );
   pdf.fact('Reviewed small-hand fingertip points', r.raw.accuracy.smallTips.visibleReferencePoints);
   pdf.fact(
@@ -224,7 +227,7 @@ export function buildEvidencePdf(report) {
     'Small-hand definition: maximum span of marked visible palm anchors at most 12.5% of image width. This is an operational pixel-size definition, not an assumed physical distance.',
   );
   pdf.paragraph(
-    'The crop needs an initial detected hand. A completely missed hand may remain missed. These results evaluate crop refinement, not a learned loss or STAL modification.',
+    'The crop needs an initial full-frame hand detection. A completely missed hand may remain missed. These results evaluate an inference-time crop proxy, not YOLO P2, a learned loss, or an occlusion-training change.',
   );
   pdf.pageStart('SOP 3 - occlusion and self-occlusion');
   pdf.chart(

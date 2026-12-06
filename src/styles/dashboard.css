@@ -149,28 +149,12 @@ body.workspace:not([data-workspace='play']) main {
 .cameraDockHeading > strong[data-ready='true'] {
   color: #8cedd5;
 }
-.cameraModes > span {
+.cameraModeLabel {
   align-self: center;
   padding: 4px 7px;
   color: #a9dff3;
   font-size: 10px;
   white-space: nowrap;
-}
-.cameraModes {
-  display: flex;
-  gap: 3px;
-}
-.cameraModes button {
-  min-height: 30px;
-  padding: 5px 8px;
-  background: transparent;
-  border: 1px solid #304c63;
-  border-radius: 5px;
-  font-size: 10px;
-}
-.cameraModes button[aria-pressed='true'] {
-  background: #25475f;
-  color: #c6f8ff;
 }
 .cameraDock .views {
   display: grid;
@@ -183,7 +167,7 @@ body.workspace:not([data-workspace='play']) main {
 .cameraDock .camera {
   border-radius: 7px;
 }
-.cameraDock[data-camera-mode='enhanced'] .views article:first-child {
+.cameraDock .views article:first-child {
   display: none;
 }
 .cameraDock .views article:last-child {
@@ -881,7 +865,7 @@ body.workspace:not([data-workspace='play']) main {
   .workspaceStatus > strong {
     font-size: 9px;
   }
-  .cameraModes > span {
+  .cameraModeLabel {
     display: none;
   }
   .workspaceStatus > span {

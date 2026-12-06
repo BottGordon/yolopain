@@ -102,6 +102,20 @@ modify ProgLoss, STAL, the backbone or a class-specific loss. To resume a valid 
 .\.venv\Scripts\python.exe research/train_hand_pose.py --data C:\data\hands\data.yaml --resume C:\runs\last.pt --device cpu
 ```
 
+To run the P2 architecture experiment, keep P3/P4/P5 and add a stride-4 P2
+prediction level. At 640-pixel input, the four feature grids are 160, 80, 40,
+and 20 pixels wide. Initialize compatible layers from the standard pose weights:
+
+```powershell
+.\.venv\Scripts\python.exe research/train_hand_pose.py --data C:\data\hands\data.yaml --model research/yolo26n-pose-p2.yaml --pretrained yolo26n-pose.pt --epochs 5 --batch 4 --device cpu --name hand_p2_sanity
+```
+
+The new P2 path, shifted bottom-up path, and pose output layers that do not
+match the source checkpoint start initialized for training; a successful model
+build is not evidence of trained accuracy. Compare the trained P2-P5 model
+with the P3-P5 baseline using the same data split, image size, training budget,
+and evaluation frames before making performance claims.
+
 ## Collect SOP evidence
 
 - SOP 1: independent landmark error and PCK, stationary jitter, movement lag.

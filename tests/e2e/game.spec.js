@@ -26,6 +26,31 @@ test('garage choices and challenges persist across a reload', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+test('short game view keeps the full main menu and music control visible', async ({ page }) => {
+  await mockHandDetector(page);
+  await page.goto('/');
+  await page.locator('#gameFrame').evaluate((frame) => {
+    frame.style.width = '420px';
+    frame.style.height = '243px';
+  });
+  const game = page.frames().find((frame) => frame.name() === 'gameFrame');
+  const controls = await game.evaluate(() => {
+    const rect = (selector) => {
+      const { top, bottom } = document.querySelector(selector).getBoundingClientRect();
+      return { top, bottom };
+    };
+    return {
+      height: innerHeight,
+      options: rect('#openOptions'),
+      music: rect('#welcomeSound'),
+    };
+  });
+  expect(controls.options.top).toBeGreaterThanOrEqual(0);
+  expect(controls.options.bottom).toBeLessThanOrEqual(controls.height);
+  expect(controls.music.top).toBeGreaterThanOrEqual(0);
+  expect(controls.music.bottom).toBeLessThanOrEqual(controls.height);
+});
+
 test('native menus launch the selected ship and its ability, then pause and return', async ({
   page,
 }) => {

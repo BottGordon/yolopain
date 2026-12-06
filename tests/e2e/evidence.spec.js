@@ -10,10 +10,11 @@ test('SOP check captures paired frames, requires manual references, persists rev
   page.on('pageerror', (e) => errors.push(e.message));
   await mockHandDetector(page);
   await page.goto('/');
-  await expect(page.locator('#rawCount')).toHaveText('42 detected');
+  await expect(page.locator('#rawCount')).toHaveText('42 raw landmarks');
   await expect(page.locator('#sop1State')).toHaveText('ON');
   await expect(page.locator('#sop2State')).toHaveText('OFF for live controls');
-  await expect(page.locator('#evidenceBackend')).toContainText('YOLOv26 demonstration');
+  await expect(page.locator('#evidenceBackend')).toContainText('MediaPipe temporary');
+  await expect(page.locator('#evidenceBackend')).toContainText('not YOLOv26 results');
   // Keep real training storage eligible with synthetic race telemetry. Verify
   // capture is withheld during evaluation, then resumes afterward.
   await page.evaluate(async () => {
@@ -65,7 +66,7 @@ test('SOP check captures paired frames, requires manual references, persists rev
     await page.locator('#evidenceWorkspaceFrame').elementHandle()
   ).contentFrame();
   expect(review.url()).toContain('embedded=1');
-  await expect(review.locator('#modelBadge')).toContainText('DEMONSTRATION');
+  await expect(review.locator('#modelBadge')).toContainText('MediaPipe temporary preview');
   await expect(review.locator('#reviewFact')).toHaveText('0');
   await expect(review.locator('#precisionState')).toContainText('reference review');
   await expect(review.locator('#smallState')).toContainText('reference tips needed');
@@ -115,6 +116,7 @@ test('SOP check captures paired frames, requires manual references, persists rev
   await review.locator('#saveReference').click();
   await expect(review.locator('#reviewFact')).toHaveText('1');
   await review.locator('[data-evidence-tab="compare"]').click();
+  await expect(review.locator('#smallResults')).toContainText('MediaPipe ROI upscaling proxy (not P2)');
   await expect(review.locator('#replayNote')).toContainText('Blue = baseline');
   await expect(review.locator('.resultCards article:visible')).toHaveCount(1);
   await expect(review.locator('#smallState')).toBeVisible();
@@ -134,6 +136,10 @@ test('SOP check captures paired frames, requires manual references, persists rev
   await download.saveAs(reportPath);
   const report = JSON.parse(await readFile(reportPath, 'utf8'));
   expect(report.reviewedFrames).toBe(1);
+  expect(report.metadata.detector.backend).toBe('MediaPipe temporary demo provider');
+  expect(report.cropPassFrames).toBeGreaterThan(0);
+  expect(report.cropInclusiveP95Ms).toBeGreaterThan(report.fullFrameP95Ms);
+  expect(report.limitations.join(' ')).toContain('MediaPipe VIDEO mode uses temporal tracking');
   expect(report.results.raw.accuracy.all.visibleReferencePoints).toBe(10);
   expect(report.results.raw.accuracy.all.detectedPCK).toBeCloseTo(0.9);
   expect(report.results.raw.staticMeanStepPx).toBeNull();
@@ -146,10 +152,15 @@ test('SOP check captures paired frames, requires manual references, persists rev
   const checkPath = info.outputPath('synthetic-reviewed-check.json');
   await checkDownload.saveAs(checkPath);
   const check = JSON.parse(await readFile(checkPath, 'utf8'));
+  expect(check.metadata.detector.backend).toBe('MediaPipe temporary demo provider');
   expect(check.frames.filter((f) => f.image).length).toBeGreaterThan(1);
   expect(check.frames.filter((f) => f.reference?.reviewed)).toHaveLength(1);
+  expect(check.frames[0].cropPasses).toBeGreaterThan(0);
   expect(check.frames[0].rawHands).toHaveLength(2);
   expect(check.frames[0].refinedHands).toHaveLength(2);
+  expect(check.frames[0].refinedHands[0].points[8].x).not.toBe(
+    check.frames[0].rawHands[0].points[8].x,
+  );
   expect(trainingTimes.some((t) => t < check.frames[0].timestampMs)).toBe(true);
   expect(trainingTimes.some((t) => t > check.frames.at(-1).timestampMs)).toBe(true);
   expect(

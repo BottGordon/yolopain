@@ -73,8 +73,7 @@ export function initResearchDashboard(api) {
   }
   panels.play.innerHTML = `<div class="playHeading"><p class="eyebrow">READY TO RACE</p><h1>Drive with your hands.</h1><p id="playNextStep">Choose your pilot and track. Calibration starts before the race.</p></div><div id="playCameraSlot"></div><button class="textButton" data-go="overview">Open research dashboard →</button>`;
   const dock = el('section', null, 'cameraDock');
-  dock.innerHTML = `<div class="cameraDockHeading"><strong id="cameraReady">Starting camera…</strong><div class="cameraModes" aria-label="Camera view"><span>Trained YOLOv26 Model</span><button data-camera="enhanced" aria-pressed="true">Camera</button><button data-camera="both" aria-pressed="false">Compare</button></div></div>`;
-  dock.dataset.cameraMode = 'enhanced';
+  dock.innerHTML = `<div class="cameraDockHeading"><strong id="cameraReady">Starting camera…</strong><span id="cameraModeLabel" class="cameraModeLabel">MediaPipe preview (temporary)</span></div>`;
   dock.append(sources.views);
   // Keep the live media element visible under the transparent hand overlay.
   // Chromium can throttle fully clipped/occluded video and trigger the fresh-hand
@@ -272,15 +271,6 @@ export function initResearchDashboard(api) {
       show('play');
     }
   });
-  dock.querySelectorAll('[data-camera]').forEach(
-    (button) =>
-      (button.onclick = () => {
-        dock.dataset.cameraMode = button.dataset.camera;
-        dock
-          .querySelectorAll('[data-camera]')
-          .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      }),
-  );
   document.addEventListener('hoverline:evidence-saved', (e) => {
     $('evidenceWorkspaceFrame').dataset.stale = 'true';
     void refresh();
@@ -334,14 +324,27 @@ export function initResearchDashboard(api) {
       approved = knownReviews.filter((r) => r.status === 'approved').length,
       rejected = knownReviews.filter((r) => r.status === 'rejected').length,
       held = s.lastResult?.heldPoints || 0,
-      fresh = s.lastResult?.hands?.filter((h) => h.palm.state === 'detected').length || 0;
+      fresh = s.lastResult?.hands?.filter((h) => h.palm.state === 'detected').length || 0,
+      selectedMediaPipe = $('backend').value === 'mediapipe',
+      runtimeIsMediaPipe = s.running
+        ? String(s.detector?.backend || '').toLowerCase().includes('mediapipe')
+        : selectedMediaPipe,
+      checkpointActive = s.running && !runtimeIsMediaPipe && !!s.detector?.checkpoint;
     setText(
       'workspaceBackend',
-      s.detector?.backend?.toLowerCase?.().includes('mediapipe')
-        ? 'Preview provider: MediaPipe (temporary)'
-        : s.detector?.checkpoint
+      runtimeIsMediaPipe
+        ? 'Preview provider: MediaPipe (temporary; not YOLOv26)'
+        : checkpointActive
           ? 'Preview provider: connected YOLOv26 checkpoint'
-          : 'Preview provider: not started',
+          : 'Preview provider: YOLOv26 checkpoint not connected',
+    );
+    setText(
+      'cameraModeLabel',
+      runtimeIsMediaPipe
+        ? 'MediaPipe preview (temporary)'
+        : checkpointActive
+          ? 'YOLOv26 checkpoint'
+          : 'YOLOv26 target · no checkpoint',
     );
     setText(
       'cameraReady',

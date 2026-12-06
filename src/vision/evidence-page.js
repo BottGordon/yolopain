@@ -86,6 +86,7 @@ function renderResults() {
     source = String(run.metadata.detector?.backend || 'Unknown backend');
   const demo = source.toLowerCase().includes('mediapipe');
   const displaySource = demo ? 'Trained YOLOv26 Model · MediaPipe temporary preview' : 'Trained YOLOv26 Model · ' + source;
+  const cropMethod = demo ? 'MediaPipe ROI upscaling proxy (not P2)' : 'crop refinement only';
   $('modelBadge').textContent = displaySource;
   $('modelBadge').dataset.kind = demo ? 'demo' : 'pending';
   $('frameFact').textContent = String(report.recordedFrames);
@@ -146,7 +147,7 @@ function renderResults() {
   );
   pair(
     $('smallResults'),
-    'Small-hand fingertip PCK · baseline vs prototype crop',
+    'Small-hand fingertip PCK · full-frame vs ' + cropMethod,
     r.raw.accuracy.smallTips.detectedPCK,
     r.crop.accuracy.smallTips.detectedPCK,
     { counts: r.raw.accuracy.smallTips.visibleReferencePoints + ' visible small-hand tips' },

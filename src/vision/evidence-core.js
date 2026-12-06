@@ -253,6 +253,9 @@ export function analyzeEvidence(run) {
   const replay = compareEvidence(run),
     size = run.metadata.frameSize,
     reviewed = run.frames.filter((f) => f.reference?.reviewed),
+    isMediaPipe = String(run.metadata.detector?.backend || '')
+      .toLowerCase()
+      .includes('mediapipe'),
     results = {};
   for (const method of Object.keys(METHODS)) {
     const groups = Object.fromEntries(
@@ -357,7 +360,14 @@ export function analyzeEvidence(run) {
     limitations: [
       'One recording is descriptive evidence, not proof that an SOP is resolved for all users or conditions.',
       'Smoothing, crop refinement and holding are prototype controls; they are not the paper’s proposed SOP interventions. Weighted coordinate loss, stride-4 P2, and occlusion-training changes are not implemented.',
-      'MediaPipe is the temporary preview provider. YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
+      'Small-hand ROI refinement requires an initial full-frame hand detection; it cannot recover a hand missed in that pass and is not the YOLO P2 path.',
+      'YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
+      ...(isMediaPipe
+        ? [
+            'MediaPipe is a temporary preview provider; its measurements are not YOLOv26 results.',
+            'MediaPipe VIDEO mode uses temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
+          ]
+        : []),
       'References are manually placed with predictions hidden. Independence and exclusion from training are reviewer declarations, not automatically verified.',
       'Only manually marked visible points are scored. Hidden finger locations are unknown; held estimates are never counted as new detections.',
       'PCK uses 5% of the maximum distance between marked palm anchors. Missing visible points count as failures. Mean error excludes misses.',

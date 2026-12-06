@@ -86,7 +86,7 @@
       <section class="setup">
         <label
           >Model route<select id="backend">
-            <option value="mediapipe">Trained YOLOv26 Model - demo preview (MediaPipe temporary)</option>
+            <option value="mediapipe">MediaPipe temporary preview · YOLOv26 target</option>
             <option value="yolo">Trained YOLOv26 Model - connected hand checkpoint</option>
           </select></label
         ><label
@@ -128,9 +128,10 @@
       </section>
       <section class="settings">
         <label><input id="smooth" type="checkbox" checked />Prototype comparison: separate palm and finger output smoothing</label>
-        <label><input id="roi" type="checkbox" />Prototype comparison: small-hand crop refinement (not the P2 path)</label>
+        <label><input id="roi" type="checkbox" />MediaPipe small-hand ROI upscaling proxy (not YOLO P2)</label>
         <label><input id="continuity" type="checkbox" checked />Prototype comparison: hold missing output for at most 300 ms</label>
         <p>These post-detection controls do not implement the proposed YOLOv26 training changes. Blue: raw coordinate; green: detected coordinate; orange: held estimate.</p>
+        <p class="footnote">The proxy first detects a hand in the full frame, then enlarges a crop to 640x640 and runs MediaPipe again. It adds inference time, cannot recover a hand missed in the first pass, and is not a YOLO P2 feature path.</p>
       </section>
       <section class="sopLive" aria-label="Prototype processing status">
         <article><span>Palm/finger output smoothing</span><strong id="sop1State">Waiting for camera</strong><small>Prototype coordinate stabilization only</small></article>
@@ -159,7 +160,7 @@
       </section>
       <section class="evidenceCapture">
         <h2>Trained YOLOv26 Model · research checks</h2>
-        <p id="evidenceBackend">Trained YOLOv26 Model - demo preview not started</p>
+        <p id="evidenceBackend">Target: YOLOv26-Pose · Preview provider: MediaPipe temporary (not YOLOv26 results).</p>
         <p>
           Record a 10-second prototype check. The same frames are compared with each post-detection
           feature on and off. Source photos stay on this computer for manual review. These checks

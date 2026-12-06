@@ -117,18 +117,19 @@ const config = () => ({
 });
 function updateSopIndicators(out, result) {
   const c = config(),
-    crops = result?.crops?.length || 0;
+    crops = result?.crops?.length || 0,
+    cropActive = c.roi || evidence.active;
   $('sop1State').textContent = running ? (c.smoothing ? 'ON' : 'OFF') : 'Camera off';
-  $('sop2State').textContent = c.roi
+  $('sop2State').textContent = cropActive
     ? running
-      ? `ON - ${crops} prototype crop passes`
+      ? `ON - ${crops} crop passes`
       : 'ON - camera off'
     : 'OFF for live controls';
   $('sop2Detail').textContent = evidence.active
-    ? `Prototype crop comparison: ${crops} pass(es) on this frame`
+    ? `Paired full-frame and 640x640 crop-refined outputs: ${crops} pass(es) on this frame. This is not YOLO P2.`
     : c.roi
-      ? 'Crop refinement is active; this is not the proposed stride-4 P2 path.'
-      : 'Enable the prototype crop comparison for live controls.';
+      ? 'Upscaled crops refine already-detected small hands. This adds inference time and is not YOLO P2.'
+      : 'Enable the optional small-hand ROI upscaling proxy for live controls.';
   $('sop3State').textContent = !running
     ? 'Camera off'
     : !c.continuity
@@ -137,15 +138,16 @@ function updateSopIndicators(out, result) {
         ? `${out.heldPoints} HELD`
         : 'ON - 0 held';
   $('sop3State').dataset.held = String(!!out?.heldPoints);
-  $('evidenceBackend').textContent = !running
-    ? 'Trained YOLOv26 Model - demo preview not started'
-    : $('backend').value === 'mediapipe'
-      ? 'Trained YOLOv26 Model - demo preview; MediaPipe is the temporary provider.'
-      : `Trained YOLOv26 Model - connected checkpoint: ${detectorMetadata.checkpoint || 'see model metadata'}`;
+  $('evidenceBackend').textContent =
+    $('backend').value === 'mediapipe'
+      ? 'Target: YOLOv26-Pose · Preview provider: MediaPipe temporary (not YOLOv26 results).'
+      : running
+        ? `Target: YOLOv26-Pose · Runtime provider: ${detectorMetadata.backend || 'connected checkpoint'}`
+        : 'Target: YOLOv26-Pose · Runtime provider: checkpoint not started.';
 }
 const evidenceInstructions = {
   stationary:
-    'Keep both hands visible and steady so visible palm and finger reference points can be reviewed. This preview does not measure the trained YOLOv26 model.',
+    'Keep both hands visible and steady so visible palm and finger reference points can be reviewed. Measurements describe the selected runtime provider.',
   small:
     'Keep your fingertips visible and slowly move both hands farther away. Small-hand measurements use the hand size in the reviewed photo, not an assumed distance.',
   overlap:
@@ -469,8 +471,6 @@ function accept(result) {
   if (!soloStart)
     $('controlStatus').textContent =
       `${armed ? 'Armed · ' + command.status : 'Disarmed'} · steering ${command.steer.toFixed(2)} · throttle ${command.throttle} · brake ${command.brake}`;
-  if (document.querySelector('.cameraDock')?.dataset.cameraMode === 'both')
-    draw($('rawCanvas'), raw.hands, true, '#8bb7ff');
   draw($('enhCanvas'), out.hands, true, '#75e8f8');
   updateSopIndicators(out, result);
   dashboard?.sync();
@@ -934,5 +934,9 @@ dashboard = initResearchDashboard({
     dashboard?.sync(true);
   },
   startCamera: start,
+});
+$('backend').addEventListener('change', () => {
+  updateSopIndicators();
+  dashboard?.sync(true);
 });
 void start();
