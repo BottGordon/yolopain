@@ -2,13 +2,13 @@
 
 Methods Results and Defense Preparation
 
-The target system is the Trained YOLOv26 Model for dual-component palm/finger mapping in the completed Hoverline racing game. MediaPipe is used temporarily to supply landmarks for frontend and gameplay demonstration; it is not the trained YOLOv26 model, and its measurements are not YOLOv26 results. The current prototype’s smoothing, crop refinement and bounded coordinate holding are downstream demo controls. They do not implement the paper’s proposed interventions: (1) differentiable palm/finger-weighted coordinate loss, (2) a stride-4 P2 feature path for small visible fingertips, and (3) synthetic occlusion training with reliable occluded-point supervision and 2D bone-vector supervision. These YOLOv26 changes remain proposed until implemented, trained and evaluated with a verified checkpoint.
+The target system is the Trained YOLOv26 Model for dual-component palm/finger mapping in the completed Hoverline racing game. MediaPipe is used temporarily to supply landmarks for frontend and gameplay demonstration; it is not the trained YOLOv26 model, and its measurements are not YOLOv26 results. The current prototype’s smoothing, crop refinement and bounded coordinate holding are downstream demo controls. The paper proposes (1) differentiable palm/finger-weighted coordinate loss, (2) a stride-4 P2 feature path for small visible fingertips, and (3) synthetic occlusion training with reliable occluded-point supervision and 2D bone-vector supervision. The P2 architecture is configured but remains untrained and unevaluated; the other two interventions are not implemented.
 
 ## Chapter Three Methodology
 
 ### 3 1 Research design
 
-The intended study evaluates the three proposed YOLOv26-Pose interventions against the configured baseline on the same held-out hand images and sequences. The intervention factors are palm/finger-weighted coordinate loss for SOP 1, an added stride-4 P2 path for SOP 2, and the occlusion-training package for SOP 3. The current frontend can demonstrate the game using a temporary MediaPipe provider, but it cannot run this model-level comparison. Its smoothing, extra crop and short hold controls are labeled prototype processing comparisons only.
+The intended study evaluates the three proposed YOLOv26-Pose interventions against the configured baseline on the same held-out hand images and sequences. The intervention factors are palm/finger-weighted coordinate loss for SOP 1, an added stride-4 P2 path for SOP 2, and the occlusion-training package for SOP 3. The P2 architecture is configured, but no trained P2 checkpoint is available for this comparison. The current frontend can demonstrate the game using a temporary MediaPipe provider, but it cannot run this model-level comparison. Its smoothing, extra crop and short hold controls are labeled prototype processing comparisons only.
 
 When trained checkpoints become available, use a baseline and controlled ablations for each implemented intervention. Keep data splits, input images, training budgets and evaluation conditions comparable; report the exact configuration and checkpoint for every run. A MediaPipe preview is useful for demonstrating the frontend/game flow only and must remain separate from YOLOv26 findings. Do not report a model-level improvement until the proposed code has actually been implemented, trained and compared on held-out data.
 
@@ -183,11 +183,11 @@ The available findings support a reproducible prototype and measurement workflow
 
 ### 5 1 Summary
 
-The Hoverline game/frontend is the target Trained YOLOv26 Model system. MediaPipe temporarily supplies hand landmarks for a playable preview. The current preview exposes prototype smoothing, crop refinement and bounded holding; these do not implement the paper’s proposed model changes. The weighted loss, stride-4 P2 path and occlusion-training package still require implementation, training and controlled evaluation with a verified checkpoint.
+The Hoverline game/frontend is the target Trained YOLOv26 Model system. MediaPipe temporarily supplies hand landmarks for a playable preview. The current preview exposes prototype smoothing, crop refinement and bounded holding; these do not implement the paper’s proposed model changes. The stride-4 P2 architecture is configured but still needs training and controlled evaluation with a verified checkpoint. The weighted loss and occlusion-training package still require implementation, training and evaluation.
 
 ### 5 2 Conclusions by research problem
 
-The current prototype cannot conclude that any of the three proposed YOLOv26 interventions improved results. SOP 1 needs the weighted loss implemented and trained, followed by separate held-out palm/fingertip localization measurements. SOP 2 needs the stride-4 P2 path and a small-visible-fingertip evaluation. SOP 3 needs the specified occlusion training package and separate visible/occluded landmark evaluation. Existing UI controls can demonstrate gameplay or compare downstream processing behavior, but they do not resolve these model-level questions.
+The current prototype cannot conclude that any of the three proposed YOLOv26 interventions improved results. SOP 1 needs the weighted loss implemented and trained, followed by separate held-out palm/fingertip localization measurements. SOP 2 needs the configured P2 model trained and evaluated on independent small-visible-fingertip data. SOP 3 needs the specified occlusion training package and separate visible/occluded landmark evaluation. Existing UI controls can demonstrate gameplay or compare downstream processing behavior, but they do not resolve these model-level questions.
 
 The present conclusion is that an experimental pipeline and evaluation tools are available. A successful learned enhancement of YOLO26 has not yet been demonstrated. The final research claim must match the trained model and experimental evidence, and a change to the approved scope should be discussed with the adviser.
 
@@ -197,7 +197,7 @@ Diagnose the failed run using its original evidence. Confirm anatomical label or
 
 Run the controlled ablations on one verified YOLO hand checkpoint and identical recordings. Report smoothing delay and crop cost alongside any gain. Test small hands, low light, crossing, withdrawal and prolonged camera loss. Narrow distance and real-time claims to measured conditions.
 
-If a learned architectural contribution is required, implement a precisely defined palm/fingertip keypoint loss or a suitable high-resolution feature pathway, train under matched budgets and evaluate ablations. These remain future work until implemented and measured. A complete demonstration can support feasibility but cannot replace that research evidence.
+If a learned architectural contribution is required, train and evaluate the configured high-resolution P2 pathway, and implement a precisely defined palm/fingertip keypoint loss if needed. Use matched budgets and ablations; the architecture alone is not evidence of improvement. A complete demonstration can support feasibility but cannot replace that research evidence.
 
 ## Appendix A Corrections to the Existing Paper
 
@@ -213,7 +213,7 @@ Separate EgoHands from HaGRID population claims and annotation types. Identify a
 
 Open the project: game and camera panels appear together. Identify the backend and allow camera access. Every new race and restart waits for a five-second preparation countdown and fresh two-hand calibration; hand controls enable automatically on success. Demonstrate steering, braking, smoothing and the 300 ms expiry. The header shows automatic gameplay image collection. Export the training-data ZIP and, separately, one real coordinate/timing trial with its backend and settings. Use research/DEFENSE_SETUP.md and research/GAMEPLAY_DATA.md for exact steps. Collecting predictions does not train a model or establish empirical improvement.
 
-Suggested explanation: The Trained YOLOv26 Model is the target system for the completed racing game. MediaPipe temporarily provides landmarks to demonstrate the frontend and gameplay. Our paper’s proposed model changes are the palm/finger-weighted coordinate loss, stride-4 P2 path, and occlusion-training package. Those changes have not yet been implemented and trained in this preview, so we do not present MediaPipe measurements or current prototype controls as YOLOv26 results.
+Suggested explanation: The Trained YOLOv26 Model is the target system for the completed racing game. MediaPipe temporarily provides landmarks to demonstrate the frontend and gameplay. The paper’s changes include a palm/finger-weighted coordinate loss, a stride-4 P2 path, and an occlusion-training package. The P2 architecture is configured but not trained or evaluated; the other interventions are not implemented. MediaPipe measurements and prototype controls are not presented as YOLOv26 results.
 
 Be ready to explain why held values are estimates, why mAP alone is insufficient and why MediaPipe is included as a demonstration route. Answer the training-failure question only from the actual traceback and logs. Bring the notebook, configuration, labels, checkpoints, real exports and independent annotations. A clearly labeled rehearsal recording is a contingency, not a replacement for measured results.
 

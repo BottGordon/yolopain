@@ -2,8 +2,21 @@
 from pathlib import Path
 import json,math,hashlib,argparse
 import yaml
+
+def _dataset_root(data_file,cfg):
+    configured=Path(cfg.get('path') or data_file.parent)
+    if configured.is_absolute():return configured
+    candidates=[Path.cwd()/configured,data_file.parent/configured]
+    split_paths=[]
+    for split in ['train','val','test']:
+        value=cfg.get(split)
+        if value is not None:split_paths.extend(value if isinstance(value,list) else [value])
+    def existing_count(root):
+        return sum((Path(item) if Path(item).is_absolute() else root/Path(item)).exists() for item in split_paths)
+    return max(candidates,key=existing_count)
+
 def audit(path):
-    path=Path(path).resolve();cfg=yaml.safe_load(path.read_text());root=Path(cfg.get('path',path.parent));root=root if root.is_absolute() else path.parent/root
+    path=Path(path).resolve();cfg=yaml.safe_load(path.read_text());root=_dataset_root(path,cfg)
     errors=[];warnings=[];stats={};hashes={};nc=len(cfg.get('names',{}))
     if cfg.get('kpt_shape')!=[21,3]:errors.append('Expected kpt_shape: [21, 3]. Detection boxes and COCO body labels are incompatible.')
     if not nc:errors.append('Class names are missing.')

@@ -1,6 +1,6 @@
 # SOP evidence workflow
 
-The target system is the Trained YOLOv26 Model. MediaPipe temporarily provides landmarks for the playable frontend preview; those outputs and measurements are not YOLOv26 results. This evidence screen records prototype downstream-processing comparisons only. The paper’s proposed weighted coordinate loss, stride-4 P2 path, and occlusion-training package are not implemented here. No trained YOLOv26 checkpoint or participant results are supplied.
+The target system is the Trained YOLOv26 Model. MediaPipe temporarily provides landmarks for the playable frontend preview; those outputs and measurements are not YOLOv26 results. This evidence screen records prototype downstream-processing comparisons only. The stride-4 P2 architecture exists as a research configuration, but has not been trained or evaluated. The weighted coordinate loss and occlusion-training package are also not implemented. No trained P2 checkpoint or participant results are supplied.
 
 ## Use the screen
 
@@ -36,7 +36,7 @@ The record is limited to 600 coordinate frames and 12 matched source photos, sam
 | Paper problem | Proposed YOLOv26 change | What this screen can currently report |
 |---|---|---|
 | SOP 1: palm/finger localization | Differentiable coordinate loss with separate palm and fingertip weights | Prototype smoothing comparison only; not trained weighted loss performance. |
-| SOP 2: small visible fingertips | Stride-4 P2 feature path | Prototype crop comparison only; not P2 performance. |
+| SOP 2: small visible fingertips | Stride-4 P2 feature path | P2 architecture is configured but untrained; prototype crop comparison is not P2 performance. |
 | SOP 3: occlusion/self-occlusion | Synthetic occlusion training, reliable occluded-point supervision and 2D bone-vector supervision | Prototype short holding comparison only; hidden points are not inferred. |
 
 ## Measurements
@@ -57,7 +57,7 @@ Availability divides output point counts by 42 points per frame for the declared
 
 The report shows measured values, including worse or inconclusive results. It does not use arbitrary success thresholds to label an SOP resolved. Register success criteria before the final comparison, repeat across participants and sessions, use held-out manually checked data and report tradeoffs. Adjacent frames are not independent participants. Sparse photo review does not establish hidden-finger motion, command correctness, identity-switch rate or generalization.
 
-MediaPipe recordings remain separately labeled temporary previews. A Trained YOLOv26 Model result needs the actual compatible hand checkpoint, its hash, verified model provenance and matched tests with that checkpoint. This software compares prototype coordinate-processing features. The paper’s weighted coordinate loss, stride-4 P2 path and occlusion-training proposal each require their own implementation, training and controlled evaluation. Claims of eliminating all localization, scale or occlusion errors are not supported by this prototype.
+MediaPipe recordings remain separately labeled temporary previews. A Trained YOLOv26 Model result needs the actual compatible hand checkpoint, its hash, verified model provenance and matched tests with that checkpoint. This software compares prototype coordinate-processing features. The P2 configuration still requires training and controlled evaluation; the weighted loss and occlusion-training proposal require implementation, training and controlled evaluation. Claims of eliminating all localization, scale or occlusion errors are not supported by this prototype.
 
 ## Storage and exports
 
