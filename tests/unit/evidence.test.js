@@ -4,6 +4,7 @@ import {
   EVIDENCE_SCHEMA,
   analyzeEvidence,
   compareEvidence,
+  enhancementFinding,
   matchReference,
   referenceReady,
   validateEvidence,
@@ -128,16 +129,22 @@ test('a visible wrong landmark lowers PCK; invisible reference points are exclud
   assert.equal(r.detectedPCK, 0.8);
   assert(r.detectedMeanErrorPx > 0);
 });
-test('small-hand fingertip score uses reference hand scale and crop output, not smoothing', () => {
+test('small-hand fingertip score reports when crop refinement improves on this recording', async () => {
   const input = run(1);
   input.metadata.scenario = 'small';
   input.frames[0].rawHands[0].points[8].x += 0.2;
   reviewFrame(input.frames[0]);
-  const r = analyzeEvidence(input).results;
+  const report = analyzeEvidence(input),
+    r = report.results;
   assert.equal(r.raw.accuracy.smallTips.visibleReferencePoints, 2);
   assert.equal(r.raw.accuracy.smallTips.detectedPCK, 0.5);
   assert.equal(r.crop.accuracy.smallTips.detectedPCK, 1);
   assert.equal(r.smoothing.accuracy.smallTips.detectedPCK, 0.5);
+  const pdf = await buildEvidencePdf(report).text();
+  assert.match(
+    pdf,
+    /Measured improvement: crop refinement small-hand fingertip PCK increased by \+50\.0/,
+  );
 });
 test('large reference palms do not enter the small-hand denominator and report why PCK is unmeasured', async () => {
   const input = run(1),
@@ -153,6 +160,30 @@ test('large reference palms do not enter the small-hand denominator and report w
   const pdf = await buildEvidencePdf(report).text();
   assert.match(pdf, /No reviewed reference hand met the 12\.5% small-hand cutoff/);
   assert.match(pdf, /Move hands farther from the camera/);
+  assert.match(pdf, /Not assessed: crop refinement small-hand fingertip PCK could not be compared/);
+});
+test('enhancement findings distinguish measured gains, losses and unavailable evidence', () => {
+  assert.match(
+    enhancementFinding('smoothing PCK', 0.5, 0.75, '4 visible points'),
+    /Measured improvement: smoothing PCK increased by \+25\.0 percentage points/,
+  );
+  assert.match(
+    enhancementFinding('crop PCK', 0.75, 0.5),
+    /No improvement on this recording: crop PCK decreased by 25\.0 percentage points/,
+  );
+  assert.match(
+    enhancementFinding('holding PCK', null, null),
+    /Not assessed: holding PCK could not be compared/,
+  );
+  assert.match(
+    enhancementFinding('static motion', 5, 3, '10 samples', {
+      lowerIsBetter: true,
+      scale: 1,
+      unit: 'px/frame',
+      decimals: 2,
+    }),
+    /Measured improvement: static motion decreased by 2\.00 px\/frame/,
+  );
 });
 test('manual palm matching is one-to-one and independent of prediction order', () => {
   const input = run(1),

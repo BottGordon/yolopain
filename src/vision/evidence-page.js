@@ -6,6 +6,7 @@ import {
   METHODS,
   analyzeEvidence,
   compareEvidence,
+  enhancementFinding,
   evidenceRows,
   referenceReady,
   validateEvidence,
@@ -120,6 +121,34 @@ function renderResults() {
     r.smoothing.accuracy.finger.detectedPCK,
     { counts: r.raw.accuracy.finger.visibleReferencePoints + ' visible points' },
   );
+  $('precisionResults').append(
+    element(
+      'p',
+      'Result: ' +
+        enhancementFinding(
+          'smoothing detected PCK',
+          r.raw.accuracy.all.detectedPCK,
+          r.smoothing.accuracy.all.detectedPCK,
+          `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+        ),
+      'resultInterpretation',
+    ),
+  );
+  if (r.raw.staticMeanStepPx != null && r.smoothing.staticMeanStepPx != null)
+    $('precisionResults').append(
+      element(
+        'p',
+        'Result: ' +
+          enhancementFinding(
+            'smoothing static point motion',
+            r.raw.staticMeanStepPx,
+            r.smoothing.staticMeanStepPx,
+            `${r.smoothing.staticStepSamples} consecutive point steps`,
+            { lowerIsBetter: true, scale: 1, unit: 'px/frame', decimals: 2 },
+          ),
+        'resultInterpretation',
+      ),
+    );
   if (run.metadata.scenario === 'stationary')
     pair(
       $('precisionResults'),
@@ -155,6 +184,19 @@ function renderResults() {
   $('smallResults').append(
     element(
       'p',
+      'Result: ' +
+        enhancementFinding(
+          'crop refinement small-hand fingertip PCK',
+          r.raw.accuracy.smallTips.detectedPCK,
+          r.crop.accuracy.smallTips.detectedPCK,
+          `${r.raw.accuracy.smallTips.visibleReferencePoints} reviewed small-hand fingertip points`,
+        ),
+      'resultInterpretation',
+    ),
+  );
+  $('smallResults').append(
+    element(
+      'p',
       `${report.cropPassFrames} / ${report.recordedFrames} frames attempted an extra crop. Full-frame p95: ${number(report.fullFrameP95Ms, ' ms')}; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`,
       'pairFoot',
     ),
@@ -178,6 +220,30 @@ function renderResults() {
     r.raw.accuracy.all.outputPCK,
     r.continuity.accuracy.all.outputPCK,
     { counts: r.raw.accuracy.all.visibleReferencePoints + ' marked visible points' },
+  );
+  $('continuityResults').append(
+    element(
+      'p',
+      'Result: ' +
+        enhancementFinding(
+          'holding output availability',
+          r.raw.outputAvailability,
+          r.continuity.outputAvailability,
+          'declared two-hand task',
+        ),
+      'resultInterpretation',
+    ),
+    element(
+      'p',
+      'Result: ' +
+        enhancementFinding(
+          'holding visible-point output PCK',
+          r.raw.accuracy.all.outputPCK,
+          r.continuity.accuracy.all.outputPCK,
+          `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+        ),
+      'resultInterpretation',
+    ),
   );
   $('continuityResults').append(
     element(

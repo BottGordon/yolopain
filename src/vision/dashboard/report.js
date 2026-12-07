@@ -1,6 +1,6 @@
 // Small, dependency-free vector PDF. Standard Helvetica keeps exports offline.
 // User data/metric strings are escaped; UTF-8 originals remain in the JSON pack.
-import { evidenceRows } from '../evidence-core.js';
+import { enhancementFinding, evidenceRows } from '../evidence-core.js';
 import { toCsv } from '../metrics.js';
 import { makeZip } from '../zip.js';
 
@@ -204,6 +204,28 @@ export function buildEvidencePdf(report) {
   );
   pdf.fact('Reviewed palm points', r.raw.accuracy.palm.visibleReferencePoints);
   pdf.fact('Reviewed finger points', r.raw.accuracy.finger.visibleReferencePoints);
+  pdf.paragraph(
+    'Result: ' +
+      enhancementFinding(
+        'smoothing detected PCK',
+        r.raw.accuracy.all.detectedPCK,
+        r.smoothing.accuracy.all.detectedPCK,
+        `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+      ),
+    { bold: true, color: colors.blue },
+  );
+  if (r.raw.staticMeanStepPx != null && r.smoothing.staticMeanStepPx != null)
+    pdf.paragraph(
+      'Result: ' +
+        enhancementFinding(
+          'smoothing static point motion',
+          r.raw.staticMeanStepPx,
+          r.smoothing.staticMeanStepPx,
+          `${r.smoothing.staticStepSamples} consecutive point steps`,
+          { lowerIsBetter: true, scale: 1, unit: 'px/frame', decimals: 2 },
+        ),
+      { bold: true, color: colors.blue },
+    );
   pdf.fact('Static point motion - baseline', fixed(r.raw.staticMeanStepPx, ' px/frame'));
   pdf.fact('Static point motion - smoothing', fixed(r.smoothing.staticMeanStepPx, ' px/frame'));
   pdf.paragraph(
@@ -236,6 +258,16 @@ export function buildEvidencePdf(report) {
       );
     }
   }
+  pdf.paragraph(
+    'Result: ' +
+      enhancementFinding(
+        'crop refinement small-hand fingertip PCK',
+        r.raw.accuracy.smallTips.detectedPCK,
+        r.crop.accuracy.smallTips.detectedPCK,
+        `${r.raw.accuracy.smallTips.visibleReferencePoints} reviewed small-hand fingertip points`,
+      ),
+    { bold: true, color: colors.blue },
+  );
   pdf.fact(
     'Frames attempting an extra crop',
     report.cropPassFrames + ' of ' + report.recordedFrames,
@@ -270,6 +302,26 @@ export function buildEvidencePdf(report) {
   pdf.fact(
     'Longest sampled missing-hand span - holding',
     fixed(r.continuity.longestMissingHandSpanMs, ' ms'),
+  );
+  pdf.paragraph(
+    'Result: ' +
+      enhancementFinding(
+        'holding output availability',
+        r.raw.outputAvailability,
+        r.continuity.outputAvailability,
+        'declared two-hand task',
+      ),
+    { bold: true, color: colors.blue },
+  );
+  pdf.paragraph(
+    'Result: ' +
+      enhancementFinding(
+        'holding visible-point output PCK',
+        r.raw.accuracy.all.outputPCK,
+        r.continuity.accuracy.all.outputPCK,
+        `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+      ),
+    { bold: true, color: colors.blue },
   );
   pdf.paragraph(
     'Held points repeat prior positions for at most 300 ms. They are never counted as new detections. Correctness of a genuinely hidden moving finger remains unknown. Longer loss still pauses the game.',

@@ -249,6 +249,27 @@ function summarizeGroup(g) {
   };
 }
 
+export function enhancementFinding(
+  name,
+  baseline,
+  enhanced,
+  sampleDescription = '',
+  { lowerIsBetter = false, scale = 100, unit = 'percentage points', decimals = 1 } = {},
+) {
+  const sample = sampleDescription ? ` (${sampleDescription})` : '';
+  if (baseline == null || enhanced == null)
+    return `Not assessed: ${name} could not be compared because required reference measurements are unavailable${sample}. No conclusion about this enhancement can be drawn from this recording.`;
+  const change = Number(((enhanced - baseline) * scale).toFixed(decimals));
+  if (change === 0)
+    return `No measured improvement: ${name} was unchanged${sample} on this recording.`;
+  const direction = change > 0 ? 'increased' : 'decreased',
+    amount = `${Math.abs(change).toFixed(decimals)} ${unit}`,
+    improved = lowerIsBetter ? change < 0 : change > 0;
+  if (improved)
+    return `Measured improvement: ${name} ${direction} by ${change > 0 ? '+' : ''}${amount}${sample} on this recording. This is evidence for this recording only, not proof of general effectiveness.`;
+  return `No improvement on this recording: ${name} ${direction} by ${amount}${sample}.`;
+}
+
 export function analyzeEvidence(run) {
   const replay = compareEvidence(run),
     size = run.metadata.frameSize,

@@ -294,6 +294,15 @@ h1 {
   color: #91acc4;
   margin-top: 3px;
 }
+.resultInterpretation {
+  margin: 8px 0 12px;
+  padding: 9px 11px;
+  border-left: 2px solid #7fe9f4;
+  background: #102638;
+  color: #d5eeff;
+  font-size: 12px;
+  line-height: 1.5;
+}
 .sectionHeading {
   display: flex;
   align-items: center;
