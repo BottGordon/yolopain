@@ -271,3 +271,39 @@ export class HandControls {
     };
   }
 }
+
+export class HandPointer {
+  constructor() {
+    this.armed = false;
+  }
+  update(result, enabled) {
+    if (!enabled) {
+      this.armed = false;
+      return null;
+    }
+    const hands = result?.hands?.filter((hand) => hand.palm?.state === 'detected') || [];
+    if (hands.length !== 1) {
+      this.armed = false;
+      return null;
+    }
+    const hand = hands[0],
+      tip = hand.points?.[8],
+      ratio = pinch(hand, 8);
+    if (tip?.state !== 'detected') {
+      this.armed = false;
+      return null;
+    }
+    let click = false;
+    if (ratio == null) this.armed = false;
+    else if (ratio >= 0.45) this.armed = true;
+    else if (ratio <= 0.3 && this.armed) {
+      click = true;
+      this.armed = false;
+    }
+    return {
+      x: clamp(1 - tip.x, 0, 1),
+      y: clamp(tip.y, 0, 1),
+      click,
+    };
+  }
+}

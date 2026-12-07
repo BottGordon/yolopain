@@ -1,5 +1,5 @@
 ﻿import '../styles/research.css';
-import { DualComponentTracker, HandControls, calibrationHands } from './core.js';
+import { DualComponentTracker, HandControls, HandPointer, calibrationHands } from './core.js';
 import { summarizeFrames, toCsv } from './metrics.js';
 import { GameplayCollector } from './training-data.js';
 import { EvidenceCapture, EvidenceStore } from './evidence-capture.js';
@@ -8,7 +8,8 @@ let dashboard = null;
 const $ = (id) => document.getElementById(id),
   channel = new BroadcastChannel('hoverline-gesture-v1');
 const baseline = new DualComponentTracker({ smoothing: false, continuity: false }),
-  controls = new HandControls();
+  controls = new HandControls(),
+  handPointer = new HandPointer();
 const evidence = new EvidenceCapture(),
   evidenceStore = new EvidenceStore();
 let evidenceTimer = null,
@@ -446,6 +447,8 @@ function accept(result) {
   const raw = baseline.update(result.raw, result.timestampMs),
     out = enhanced.update($('roi').checked ? result.enhanced : result.raw, result.timestampMs);
   lastResult = out;
+  const pointerActive = dashboard?.handPointerActive() === true;
+  dashboard?.updateHandPointer(handPointer.update(out, pointerActive), pointerActive);
   const pipelineMs = performance.now() - result.timestampMs;
   evidence.record(
     result,
@@ -701,6 +704,8 @@ function stop() {
   clearTimeout(visionTimer);
   visionTimer = null;
   running = false;
+  handPointer.update(lastResult, false);
+  dashboard?.updateHandPointer(null, false);
   $('evidenceStart').disabled = true;
   updateSopIndicators();
   busy = false;

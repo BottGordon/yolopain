@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DualComponentTracker,
+  HandPointer,
   HandControls,
   cropToFrame,
   makeCrop,
@@ -17,6 +18,14 @@ const hand = (x = 0.3, y = 0.5) => ({
     confidence: 0.9,
   })),
 });
+const pointerHand = (ratio) => {
+  const points = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5, state: 'detected' }));
+  points[0] = { x: 0.5, y: 0.8, state: 'detected' };
+  points[9] = { x: 0.5, y: 0.5, state: 'detected' };
+  points[4] = { x: 0.5, y: 0.55, state: 'detected' };
+  points[8] = { x: 0.5 + ratio * 0.3, y: 0.55, state: 'detected' };
+  return { palm: { x: 0.5, y: 0.5, state: 'detected' }, points };
+};
 test('blank input invents no hands or throttle', () => {
   const out = new DualComponentTracker().update([], 0);
   assert.equal(out.hands.length, 0);
@@ -64,6 +73,29 @@ test('continuity disabled drops coordinates immediately', () => {
   const t = new DualComponentTracker({ continuity: false });
   t.update([hand()], 0);
   assert.equal(t.update([], 33).hands.length, 0);
+});
+test('hand pointer clicks once per pinch and requires a fresh release to re-arm', () => {
+  const pointer = new HandPointer(),
+    oneHand = (ratio) => ({ hands: [pointerHand(ratio)] });
+  assert.equal(pointer.update(oneHand(0.2), true).click, false);
+  assert.equal(pointer.update(oneHand(0.6), true).click, false);
+  const click = pointer.update(oneHand(0.2), true);
+  assert.equal(click.click, true);
+  assert.equal(click.x, 1 - pointerHand(0.2).points[8].x);
+  assert.equal(pointer.update(oneHand(0.2), true).click, false);
+  pointer.update(oneHand(0.6), true);
+  assert.equal(pointer.update(oneHand(0.2), true).click, true);
+});
+test('hand pointer hides and waits for release unless exactly one fresh hand is tracked', () => {
+  const pointer = new HandPointer(),
+    oneHand = (ratio) => ({ hands: [pointerHand(ratio)] });
+  pointer.update(oneHand(0.6), true);
+  assert.equal(pointer.update({ hands: [pointerHand(0.6), pointerHand(0.6)] }, true), null);
+  assert.equal(pointer.update(oneHand(0.2), true).click, false);
+  pointer.update(oneHand(0.6), true);
+  assert.equal(pointer.update(oneHand(0.2), true).click, true);
+  assert.equal(pointer.update(oneHand(0.2), false), null);
+  assert.equal(pointer.update(oneHand(0.2), true).click, false);
 });
 test('crop geometry maps to the original frame and stays in bounds', () => {
   const c = makeCrop({ cx: 0.99, cy: 0.99, width: 0.2, height: 0.1 }, 640, 480);

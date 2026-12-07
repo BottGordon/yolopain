@@ -82,7 +82,15 @@ export function initResearchDashboard(api) {
     .querySelector('article:last-child .camera')
     .prepend(sources.views.querySelector('#video'));
   const cameraFooter = el('div', null, 'cameraFooter');
-  cameraFooter.append(el('span', 'Keep both hands in view.', 'cameraHint'), start, stop);
+  const handPointerControl = el('label', null, 'handPointerControl');
+  handPointerControl.innerHTML =
+    '<input id="handPointerToggle" type="checkbox"><span>Hand pointer · menus only</span>';
+  cameraFooter.append(
+    el('span', 'Keep both hands in view.', 'cameraHint'),
+    handPointerControl,
+    start,
+    stop,
+  );
   dock.append(cameraFooter);
   const cameraError = el('p', null, 'cameraError');
   cameraError.id = 'cameraError';
@@ -155,11 +163,25 @@ export function initResearchDashboard(api) {
       location.origin,
     );
   }
+  function updateHandPointer(point, enabled) {
+    $('gameFrame').contentWindow?.postMessage(
+      {
+        type: 'hoverline:hand-pointer',
+        enabled: enabled === true && !!point,
+        x: point?.x,
+        y: point?.y,
+        click: point?.click === true,
+      },
+      location.origin,
+    );
+  }
+  $('handPointerToggle').addEventListener('change', () => updateHandPointer(null, false));
   function show(key, { force = false, trial = null, section = 'review' } = {}) {
     if (!labels[key] || ((preparing || api.state().evidenceRecording) && key !== 'tests' && !force))
       return;
     if (api.state().pendingRace && key !== 'play' && !force) return;
     view = key;
+    updateHandPointer(null, false);
     document.body.dataset.workspace = key;
     for (const [name, panel] of Object.entries(panels)) panel.hidden = name !== key;
     document
@@ -422,6 +444,13 @@ export function initResearchDashboard(api) {
   return {
     show,
     sync,
+    handPointerActive: () =>
+      $('handPointerToggle').checked &&
+      view === 'play' &&
+      !api.state().pendingRace &&
+      !api.state().evidenceRecording &&
+      !api.state().evidenceSaving,
+    updateHandPointer,
     evidenceSaved: (run) =>
       document.dispatchEvent(
         new CustomEvent('hoverline:evidence-saved', { detail: { id: run.id } }),

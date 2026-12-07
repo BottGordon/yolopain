@@ -1,4 +1,18 @@
 /* Career screens keep FM1's broad compositions with Hoverline's night palette. */
+.handPointerCursor {
+  position: fixed;
+  z-index: 2147483000;
+  pointer-events: none;
+  transform: translate(-45%, -10%);
+  color: #ffe29a;
+  font-family: 'Segoe UI Emoji', sans-serif;
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px #000);
+}
+.handPointerCursor[hidden] {
+  display: none;
+}
 .exp-screen {
   display: block;
 }

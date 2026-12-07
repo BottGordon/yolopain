@@ -3,6 +3,54 @@ import { assetUrl } from '../shared/assets.js';
 (() => {
   const screens = [...document.querySelectorAll('.screen')];
   let current = 'landing';
+  const handPointerCursor = document.createElement('span');
+  handPointerCursor.className = 'handPointerCursor';
+  handPointerCursor.setAttribute('aria-hidden', 'true');
+  handPointerCursor.textContent = '☝';
+  handPointerCursor.hidden = true;
+  document.body.append(handPointerCursor);
+  const hideHandPointer = () => {
+    handPointerCursor.hidden = true;
+  };
+  function handPointerAllowed() {
+    const phase = window.FN1Race?.phase || 'idle';
+    return (
+      !['intro', 'countdown', 'racing', 'paused', 'finishing', 'replay'].includes(phase) &&
+      (document.getElementById('app').dataset.screen !== 'raceIntro' || phase === 'results')
+    );
+  }
+  addEventListener('message', (event) => {
+    if (
+      event.source !== parent ||
+      event.origin !== location.origin ||
+      event.data?.type !== 'hoverline:hand-pointer'
+    )
+      return;
+    const { enabled, x, y, click } = event.data;
+    if (enabled !== true || !Number.isFinite(x) || !Number.isFinite(y) || !handPointerAllowed()) {
+      hideHandPointer();
+      return;
+    }
+    const clientX = x * innerWidth,
+      clientY = y * innerHeight;
+    handPointerCursor.style.left = `${clientX}px`;
+    handPointerCursor.style.top = `${clientY}px`;
+    handPointerCursor.hidden = false;
+    if (click !== true) return;
+    const target = document
+      .elementFromPoint(clientX, clientY)
+      ?.closest('button:not(:disabled),a[href],[role="button"],[data-route],[data-back]');
+    if (!target || target.closest('[hidden],[aria-hidden="true"]')) return;
+    target.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        clientX,
+        clientY,
+      }),
+    );
+  });
   const state = {
     mode: 'free',
     difficulty: 'Standard',
@@ -14,6 +62,7 @@ import { assetUrl } from '../shared/assets.js';
     if (id === 'menu') id = 'landing';
     if (id !== 'raceIntro' && window.FN1Race && (current === 'raceIntro' || current === 'race'))
       window.FN1Race.stop();
+    hideHandPointer();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.scrollTop =
       document.body.scrollLeft =

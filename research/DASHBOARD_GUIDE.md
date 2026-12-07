@@ -9,6 +9,7 @@ If you feel lost, select **Overview**. It shows one next step.
 1. In **Game**, choose your pilot and track.
 2. Show both palms during calibration. The race starts after the countdown.
 3. Tilt your hands to steer. The gesture guide stays below the game. Photos save automatically while racing.
+4. Optional: enable **Hand pointer** in the camera dock to point at game menus with one hand. Open your hand once after enabling, then pinch thumb and index to click; release to re-arm. It is off by default and unavailable during races.
 
 ## Prepare training photos
 

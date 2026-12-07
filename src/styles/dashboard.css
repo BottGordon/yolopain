@@ -188,6 +188,19 @@ body.workspace:not([data-workspace='play']) main {
   color: #8ca5bf;
   font-size: 11px;
 }
+.cameraFooter .handPointerControl {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: #b7cde0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.handPointerControl input {
+  accent-color: #78e5f6;
+  margin: 0;
+}
 .cameraFooter button {
   min-height: 32px;
   padding: 6px 10px;
