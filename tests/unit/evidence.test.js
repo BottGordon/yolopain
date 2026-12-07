@@ -10,6 +10,7 @@ import {
   evidenceRows,
 } from '../../src/vision/evidence-core.js';
 import { EvidenceCapture } from '../../src/vision/evidence-capture.js';
+import { buildEvidencePdf } from '../../src/vision/dashboard/report.js';
 
 const hand = (x = 0.25, dy = 0) => ({
   confidence: 0.9,
@@ -138,14 +139,20 @@ test('small-hand fingertip score uses reference hand scale and crop output, not 
   assert.equal(r.crop.accuracy.smallTips.detectedPCK, 1);
   assert.equal(r.smoothing.accuracy.smallTips.detectedPCK, 0.5);
 });
-test('large reference palms do not enter the small-hand denominator', () => {
+test('large reference palms do not enter the small-hand denominator and report why PCK is unmeasured', async () => {
   const input = run(1),
     ref = reference();
   ref.points[0].y = 0.9;
   reviewFrame(input.frames[0], [ref]);
-  const r = analyzeEvidence(input).results.raw.accuracy.smallTips;
+  const report = analyzeEvidence(input),
+    r = report.results.raw.accuracy.smallTips;
   assert.equal(r.visibleReferencePoints, 0);
   assert.equal(r.detectedPCK, null);
+  assert.equal(report.smallHandReferenceHands, 0);
+  assert(report.smallestReferencePalmWidthRatio > input.metadata.protocol.smallPalmWidthRatio);
+  const pdf = await buildEvidencePdf(report).text();
+  assert.match(pdf, /No reviewed reference hand met the 12\.5% small-hand cutoff/);
+  assert.match(pdf, /Move hands farther from the camera/);
 });
 test('manual palm matching is one-to-one and independent of prediction order', () => {
   const input = run(1),

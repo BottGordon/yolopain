@@ -253,6 +253,14 @@ export function analyzeEvidence(run) {
   const replay = compareEvidence(run),
     size = run.metadata.frameSize,
     reviewed = run.frames.filter((f) => f.reference?.reviewed),
+    smallHandRatios = reviewed
+      .flatMap((f) =>
+        f.reference.hands.map((hand) => refGeometry(hand, size).scale / size.width),
+      )
+      .filter((ratio) => ratio > 0),
+    smallHandReferenceHands = smallHandRatios.filter(
+      (ratio) => ratio <= run.metadata.protocol.smallPalmWidthRatio,
+    ).length,
     isMediaPipe = String(run.metadata.detector?.backend || '')
       .toLowerCase()
       .includes('mediapipe'),
@@ -341,6 +349,10 @@ export function analyzeEvidence(run) {
     recordedFrames: run.frames.length,
     referencePhotos: run.frames.filter((f) => f.image).length,
     reviewedFrames: reviewed.length,
+    smallHandReferenceHands,
+    smallestReferencePalmWidthRatio: smallHandRatios.length
+      ? Math.min(...smallHandRatios)
+      : null,
     elapsedMs: run.frames.at(-1).timestampMs - run.frames[0].timestampMs,
     throughputFps:
       run.frames.length > 1

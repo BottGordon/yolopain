@@ -217,6 +217,25 @@ export function buildEvidencePdf(report) {
     cropMethod,
   );
   pdf.fact('Reviewed small-hand fingertip points', r.raw.accuracy.smallTips.visibleReferencePoints);
+  if (!r.raw.accuracy.smallTips.visibleReferencePoints) {
+    const cutoff = (m.protocol.smallPalmWidthRatio * 100).toFixed(1);
+    if (report.smallHandReferenceHands) {
+      pdf.paragraph(
+        `No visible fingertip points were marked on the ${report.smallHandReferenceHands} reviewed hand(s) that met the ${cutoff}% small-hand cutoff. Mark visible fingertips on a qualifying hand, then regenerate this report.`,
+        { bold: true, color: colors.blue },
+      );
+    } else if (report.smallestReferencePalmWidthRatio != null) {
+      pdf.paragraph(
+        `No reviewed reference hand met the ${cutoff}% small-hand cutoff. The smallest marked palm-anchor span was ${(report.smallestReferencePalmWidthRatio * 100).toFixed(1)}% of frame width. Move hands farther from the camera while keeping fingertips visible, review the photos, then regenerate this report.`,
+        { bold: true, color: colors.blue },
+      );
+    } else {
+      pdf.paragraph(
+        `No reviewed reference hand had enough visible palm anchors to assess the ${cutoff}% small-hand cutoff. Mark the palm anchors and visible fingertips, then regenerate this report.`,
+        { bold: true, color: colors.blue },
+      );
+    }
+  }
   pdf.fact(
     'Frames attempting an extra crop',
     report.cropPassFrames + ' of ' + report.recordedFrames,
