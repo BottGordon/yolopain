@@ -1,6 +1,6 @@
 # Hoverline · Keyboard Edition
 
-This is a standalone copy of the Hoverline racing game. It includes the game, its menus and assets, and the original keyboard controls. Camera input, calibration, MediaPipe, the backend service, and research dashboard are not included.
+This is a standalone copy of the Hoverline racing game. It opens on a title menu with the original keyboard controls; **Start Game** opens the circuit and pilot setup. Camera input, calibration, MediaPipe, the backend service, and research dashboard are not included.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://127.0.0.1:5174`). Select a circuit, pilot, and race settings, then choose **Start race**.
+Open the local URL printed by Vite (normally `http://127.0.0.1:5174`). Choose **Start Game**, select a circuit, pilot, and race settings, then choose **Start race**.
 
 ## Keyboard controls
 
