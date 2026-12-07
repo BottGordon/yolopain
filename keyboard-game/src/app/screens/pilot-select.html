@@ -1,0 +1,116 @@
+<section id="racers" class="screen" aria-label="Racer picker">
+  <div class="rp">
+    <aside class="rp-side">
+      <header class="rp-head">
+        <div class="eyebrow">Pilot selection // 08 available</div>
+        <h2>Choose<br /><span>your racer.</span></h2>
+        <p class="rp-sub">
+          Choose your pilot and racecraft. Each player has a distinct chassis, colour scheme and
+          handling profile. The ship you preview here is the ship you race.
+        </p>
+      </header>
+      <div class="rp-grid" id="racerGrid" aria-label="Pilots"></div>
+      <div class="pilot-extra">
+        <div class="pilot-ability-info">
+          <b id="pilotAbilityName">Q // Launch surge</b><span id="pilotAbilityDetail"></span>
+        </div>
+        <button class="exp-button" id="openGarageFromPilot">Garage ↗</button>
+      </div>
+      <div class="rp-acts">
+        <button class="rp-act" data-back="tracks">Back</button>
+        <button class="rp-act" id="confirmRacer">Confirm</button>
+      </div>
+    </aside>
+
+    <div class="rp-main">
+      <div class="rp-titlebar">
+        <h2 class="rp-title" id="rpTitle" aria-live="polite">lia</h2>
+        <div class="rp-count">
+          selected pilot<b><span id="rpCountNow">01</span> / 08</b>
+        </div>
+      </div>
+
+      <div class="rp-scene" id="rpScene">
+        <div class="rp-bg">
+          <div class="garage-bg">
+            <div class="g-bay"></div>
+            <div class="g-truss"></div>
+            <div class="g-ceil"></div>
+            <div class="g-topglow"></div>
+            <i class="g-light l1"></i><i class="g-light l2"></i><i class="g-light l3"></i>
+            <div class="g-fan f1"><span></span></div>
+            <div class="g-fan f2"><span></span></div>
+            <div class="g-pipe p1"></div>
+            <div class="g-pipe p2"></div>
+            <div class="g-pillar l"></div>
+            <div class="g-pillar r"></div>
+            <div class="g-rack r1"></div>
+            <div class="g-rack r2"></div>
+            <div class="g-screen s1"></div>
+            <div class="g-screen s2"></div>
+            <div class="g-console c1"></div>
+            <div class="g-console c2"></div>
+            <div class="g-holo h1"></div>
+            <div class="g-holo h2"></div>
+            <div class="g-holo-ring"></div>
+            <div class="g-beam"></div>
+            <div class="g-arm a1"></div>
+            <div class="g-arm a2"></div>
+            <div class="g-scanner s1"></div>
+            <div class="g-scanner s2"></div>
+            <i class="g-strip s1"></i><i class="g-strip s2"></i><i class="g-bar b1"></i
+            ><i class="g-bar b2"></i><i class="g-beacon k1"></i><i class="g-beacon k2"></i>
+            <div class="g-door"></div>
+            <div class="g-platform"></div>
+            <div class="g-platform-core"></div>
+            <div class="g-floor"></div>
+            <div class="g-lane"></div>
+            <div class="g-caution c1"></div>
+            <div class="g-caution c2"></div>
+            <i class="g-rail"></i>
+            <div class="g-crate k1"></div>
+            <div class="g-crate k2"></div>
+            <div class="g-reflect"></div>
+            <div class="g-fog"></div>
+          </div>
+          <img id="rpSceneImg" alt="" hidden />
+          <div class="rp-ship">
+            <div id="racerShipCanvas" class="racer-ship-canvas" aria-hidden="true"></div>
+            <div class="hero-ship rp-ship-fallback" id="racerShip">
+              <div class="ship-shadow"></div>
+              <div class="ship-nose"></div>
+              <div class="wing l"></div>
+              <div class="wing r"></div>
+              <div class="ship-body"></div>
+              <div class="ship-fin left"></div>
+              <div class="ship-fin right"></div>
+              <div class="engine e1"></div>
+              <div class="engine e2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rp-charbox" id="rpChar"></div>
+
+        <div class="rp-card">
+          <div class="rp-art" id="rpArt"></div>
+          <div class="rp-num" id="rpNum">01</div>
+          <div class="rp-info">
+            <div class="rp-role">pilot</div>
+            <div class="rp-name" id="rpName">Lia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rp-stats">
+        <div class="rp-stathead">
+          <div class="rp-tag" id="rpTag">Launch Specialist</div>
+          <div class="rp-tip">
+            ← ↑ ↓ → select &nbsp;·&nbsp; enter confirm &nbsp;·&nbsp; esc back
+          </div>
+        </div>
+        <div class="rp-statgrid" id="rpStats"></div>
+      </div>
+    </div>
+  </div>
+</section>

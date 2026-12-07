@@ -1,0 +1,73 @@
+<section id="difficulty" class="screen select-layout" aria-label="Difficulty selection">
+  <div class="select-panel">
+    <div class="eyebrow">Race calibration</div>
+    <h2>Choose<br /><span style="color: var(--cyan)">your pressure.</span></h2>
+    <p class="lede">Difficulty changes assist strength, boost economy and rival aggression.</p>
+    <div class="choice-grid two">
+      <button class="choice" data-difficulty="Rookie">
+        <strong>Easy</strong><span>High assist · 4 boost charges</span>
+      </button>
+      <button class="choice active" data-difficulty="Standard">
+        <strong>Normal</strong><span>Balanced · 3 boost charges</span>
+      </button>
+
+      <button class="choice" data-difficulty="Legend">
+        <strong>Legendary</strong><span>Low assist · 2 boost charges</span>
+      </button>
+    </div>
+    <div class="select-actions">
+      <button class="btn" data-back="menu"><strong>Back</strong></button
+      ><button class="btn primary" data-route="tracks"><strong>Choose Track</strong></button>
+    </div>
+  </div>
+  <div class="visual-panel">
+    <div class="calib-hud">
+      <div class="calib-grid"></div>
+      <div class="calib-scan"></div>
+      <svg class="calib-gauge" viewBox="0 0 400 220" aria-hidden="true">
+        <circle class="calib-dial-bg" cx="200" cy="200" r="150" />
+        <path class="calib-seg lit" data-seg="0" d="M59.0 148.7 A150 150 0 0 1 114.0 77.1" />
+        <path class="calib-seg lit" data-seg="1" d="M114.0 77.1 A150 150 0 0 1 200 50" />
+        <path class="calib-seg" data-seg="2" d="M200 50 A150 150 0 0 1 286.0 77.1" />
+        <path class="calib-seg" data-seg="3" d="M286.0 77.1 A150 150 0 0 1 341.0 148.7" />
+        <g class="calib-ticks">
+          <line x1="60.9" y1="149.4" x2="38.4" y2="141.2" />
+          <line x1="115.1" y1="78.8" x2="101.3" y2="59.1" />
+          <line x1="200" y1="52" x2="200" y2="28" />
+          <line x1="284.9" y1="78.8" x2="298.7" y2="59.1" />
+          <line x1="339.1" y1="149.4" x2="361.6" y2="141.2" />
+        </g>
+        <g class="calib-ticks minor">
+          <line x1="82.6" y1="109.9" x2="71.5" y2="101.4" />
+          <line x1="155.5" y1="58.8" x2="151.3" y2="45.5" />
+          <line x1="244.5" y1="58.8" x2="248.7" y2="45.5" />
+          <line x1="317.4" y1="109.9" x2="328.5" y2="101.4" />
+        </g>
+        <text class="calib-label" x="18" y="132">ROOKIE</text>
+        <text class="calib-label" x="88" y="41">STANDARD</text>
+        <text class="calib-label" x="200" y="12" text-anchor="middle">EXPERT</text>
+        <text class="calib-label" x="312" y="41" text-anchor="end">LEGEND</text>
+        <line
+          id="calibNeedle"
+          class="calib-needle"
+          x1="200"
+          y1="200"
+          x2="200"
+          y2="70"
+          style="transform: rotate(-17.5deg)"
+        />
+        <circle class="calib-hub" cx="200" cy="200" r="9" />
+      </svg>
+      <div class="calib-corner tl"></div>
+      <div class="calib-corner tr"></div>
+      <div class="calib-corner bl"></div>
+      <div class="calib-corner br"></div>
+      <div class="calib-tag">assist calibration // live</div>
+    </div>
+    <div class="visual-copy">
+      <div class="num" id="diffNum">S</div>
+      <h3 id="diffVisualTitle">Standard</h3>
+      <p>Baseline handling and rival behavior. Recommended for your first complete run.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,250 @@
+<section id="raceIntro" class="screen" aria-label="Track introduction and race">
+  <div id="race3d" class="race3d" aria-hidden="true"></div>
+  <div class="race-cinematic-vignette"></div>
+  <div class="race-cinematic-lines"></div>
+  <div class="race-titleblock">
+    <div class="race-kicker">course identified</div>
+    <div class="race-title" id="raceIntroTitle">boreal rift</div>
+    <div class="race-ready"><i></i><span id="raceIntroReady">race initializing</span></div>
+  </div>
+  <div class="race-controls" id="raceControlsPanel">
+    <div class="race-controls-head"><span>Controls</span><span>pilot input</span></div>
+    <div class="race-control-row"><kbd>W / ↑</kbd><span>Accelerate</span></div>
+    <div class="race-control-row"><kbd>S / ↓</kbd><span>Reverse / Brake</span></div>
+    <div class="race-control-row"><kbd>A / ←</kbd><span>Left</span></div>
+    <div class="race-control-row"><kbd>D / →</kbd><span>Right</span></div>
+    <div class="race-control-row"><kbd>SHIFT</kbd><span>Drift · release to boost</span></div>
+    <div class="race-control-row"><kbd>SPACE</kbd><span>Turbo</span></div>
+  </div>
+  <div class="race-system" id="raceSystemCue">System Ready</div>
+  <div class="race-skip"><b>ENTER</b> SKIP</div>
+  <div class="race-countdown" id="raceCountdown">
+    <span class="count-slash">//</span><b id="raceCountdownNum">3</b>
+    <div class="count-bar"></div>
+  </div>
+  <div class="race-boost-vignette"></div>
+  <div class="race-boost-flash" id="raceBoostFlash"></div>
+  <div class="race-hazard-alert" id="raceHazardAlert" aria-live="polite">
+    <i>!</i><span id="raceHazardText">Hazard ahead</span>
+  </div>
+  <div class="race-hud">
+    <div class="hud-top-right">
+      <div class="hud-lap">
+        <small>Lap</small
+        ><strong><span id="raceHudLapCurrent">1</span>/<span id="raceHudLapTotal">3</span></strong>
+      </div>
+      <div class="hud-clean" id="raceCleanLap">Clean Lap</div>
+      <div class="hud-pos">
+        <small>POS</small
+        ><strong>P<span id="racePosition">8</span>/<span id="raceFieldSize">8</span></strong>
+      </div>
+      <div class="hud-time" id="raceTime">0:00.0</div>
+      <div class="hud-speed"><strong id="raceSpeed">0</strong><small>mph</small></div>
+      <div class="hud-camera-mode">
+        <small>cam</small><strong id="raceCameraMode">normal</strong><em>C / 1 2 3</em>
+      </div>
+    </div>
+    <div class="race-minimap" aria-label="Circuit minimap">
+      <svg id="raceMiniMap" viewBox="0 0 240 190" role="img" aria-hidden="true">
+        <path id="raceMiniShadow" class="mini-shadow" d="" />
+        <path id="raceMiniPath" class="mini-track" d="" />
+        <path id="raceMiniInner" class="mini-inner" d="" />
+        <g id="raceMiniMarkers"></g>
+      </svg>
+    </div>
+    <div class="hud-bottom-right">
+      <div class="hud-turbo">
+        <div class="hud-turbo-label" id="raceBoostLabel">Turbo</div>
+        <div class="turbo-pips" id="raceTurboPips"></div>
+        <div class="hud-turbo-count" id="raceTurboCount">3</div>
+      </div>
+      <div class="hud-integrity">
+        <div class="integrity-head">
+          <div>
+            <div class="integrity-label">Integrity</div>
+            <div class="integrity-state" id="raceIntegrityState">Stable</div>
+          </div>
+          <div class="integrity-value"><span id="raceIntegrity">100</span><small>%</small></div>
+        </div>
+        <div class="integrity-bar"></div>
+      </div>
+    </div>
+  </div>
+  <div class="extra-hud" id="extraHud">
+    <div class="extra-race-info">
+      <div class="extra-label">TRACK INTELLIGENCE</div>
+      <div id="liveEvent">Track systems online</div>
+      <div class="ghost-status" id="ghostStatus">
+        Set your first complete lap to record a ghost.
+      </div>
+    </div>
+    <button class="ability-button" id="useAbility" title="Use pilot ability (Q / controller B)">
+      <kbd>Q</kbd
+      ><span
+        ><small>PILOT ABILITY</small><strong id="abilityName">Launch surge</strong
+        ><em id="abilityState">Ready</em></span
+      ><i id="abilityFill"></i>
+    </button>
+    <div class="race-help">
+      W / ↑ accelerate · A D steer · SHIFT drift · SPACE turbo · Q ability · ESC pause
+    </div>
+  </div>
+  <div class="feature-toast" id="featureToast" role="status" aria-live="polite"></div>
+  <div class="replay-hud" id="replayHud" hidden>
+    <div>
+      <span class="replay-dot"></span><small>RECORDED RACE FOOTAGE</small
+      ><strong id="replayLabel">Finish replay</strong>
+      <div class="replay-progress"><i id="replayProgress"></i></div>
+    </div>
+    <button class="exp-button" id="skipFinishReplay">Skip to podium ↗</button>
+  </div>
+  <div class="career-results" id="careerResults" hidden>
+    <header>
+      <div>
+        <div class="eyebrow" id="debriefCircuit">Race complete</div>
+        <h2 id="debriefTitle">On the podium.</h2>
+        <p id="debriefTime"></p>
+      </div>
+      <span class="finish-rank" id="debriefRank">01</span>
+    </header>
+    <div class="debrief-content">
+      <section class="debrief-standings">
+        <div class="eyebrow">FINAL CLASSIFICATION</div>
+        <ol id="debriefStandings"></ol>
+      </section>
+      <section class="debrief-right">
+        <div class="debrief-stats" id="debriefStats"></div>
+        <div class="debrief-objectives">
+          <div class="debrief-objectives-heading">
+            <span>OBJECTIVES REACHED</span><strong id="debriefObjectivePercent">0%</strong>
+          </div>
+          <div class="debrief-objective-track">
+            <i id="debriefObjectiveFill"></i>
+          </div>
+          <button class="debrief-objective-help" id="debriefObjectiveHelp" type="button" aria-expanded="false">
+            How is this calculated?
+          </button>
+          <div class="debrief-objective-detail" id="debriefObjectiveDetail" hidden></div>
+        </div>
+        <div class="debrief-unlocks" id="debriefUnlocks"></div>
+        <div class="debrief-actions">
+          <button class="exp-button exp-primary" id="raceAgain">Race again ↗</button
+          ><button class="exp-button" id="nextRace">Change setup</button
+          ><button class="exp-link" id="watchFinishReplay">Watch finish replay</button
+          ><button class="exp-link" id="debriefMenu">Main menu</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="pause-overlay" id="pauseOverlay" aria-hidden="true">
+    <div class="pause-left">
+      <div class="pause-title">Paused</div>
+      <div class="pause-title-line"></div>
+      <div class="pause-menu" role="menu" aria-label="Pause menu">
+        <button class="pause-btn active" id="pauseContinue" role="menuitem">continue</button>
+        <button class="pause-btn" id="pauseSettings" role="menuitem">settings</button>
+        <button class="pause-btn" id="pauseRestart" role="menuitem">restart</button>
+        <button class="pause-btn" id="pauseMainMenu" role="menuitem">main menu</button>
+      </div>
+    </div>
+    <aside class="pause-summary" aria-label="Race status">
+      <div class="pause-rule"></div>
+      <div class="pause-meta-label">Circuit</div>
+      <div class="pause-circuit" id="pauseCircuit">Boreal</div>
+      <div class="pause-stat">
+        <div class="pause-meta-label">Lap</div>
+        <strong id="pauseLap">1/3</strong>
+      </div>
+      <div class="pause-stat">
+        <div class="pause-meta-label">Position</div>
+        <strong id="pausePosition">P8/8</strong>
+      </div>
+      <div class="pause-stat">
+        <div class="pause-meta-label">Pilot</div>
+        <strong id="pausePilot">Lia</strong>
+      </div>
+      <div class="pause-rule bottom"></div>
+    </aside>
+    <div class="pause-hint"><b>ESC</b> resume</div>
+  </div>
+
+  <div class="finish-banner" id="finishBanner" aria-hidden="true">
+    <small id="finishBannerSmall">final lap complete</small
+    ><strong id="finishBannerText">finish</strong><i></i>
+  </div>
+  <div class="results-overlay" id="resultsOverlay" aria-hidden="true">
+    <div class="results-shell">
+      <header class="results-head">
+        <div class="eyebrow">Free Race</div>
+        <h2 id="resultTrackName">boreal rift</h2>
+        <div class="results-head-line"></div>
+        <p>3 laps // 8 pilots</p>
+      </header>
+      <section
+        class="results-page results-race active"
+        id="resultRacePage"
+        aria-label="Your race result"
+      >
+        <div class="result-left">
+          <div class="result-kicker">Your position</div>
+          <div class="result-position">
+            <span class="slashes">//</span><strong id="resultPosition">P1</strong><small>/8</small>
+          </div>
+          <div class="result-accent-line"></div>
+          <div class="result-time-row">
+            <strong id="resultTotalTime">0:00.0</strong
+            ><span id="resultFinishCaption">race complete</span>
+          </div>
+          <div class="result-awards">
+            <div class="result-award">
+              <small id="resultMedalLabel">medal</small><strong id="resultMedal">Gold</strong>
+            </div>
+            <div class="result-award nemesis">
+              <small>Nemesis</small><strong id="resultNemesis">—</strong>
+            </div>
+          </div>
+          <div class="result-laps" id="resultLapTimes"><small>Laps</small></div>
+          <button class="result-show-standings" id="resultShowStandings" type="button">
+            show standings
+          </button>
+        </div>
+        <div class="result-pilot" id="resultPilot" data-number="01">
+          <img id="resultPilotArt" alt="" hidden />
+          <div class="result-pilot-fallback" id="resultPilotFallback">P</div>
+        </div>
+      </section>
+      <section
+        class="results-page results-standings"
+        id="resultStandingsPage"
+        aria-label="Final standings"
+      >
+        <div class="standings-list" id="standingsList"></div>
+        <aside class="standings-winner">
+          <div class="winner-card">
+            <div class="winner-avatar" id="winnerAvatar"><span>W</span></div>
+            <small id="winnerKicker">You win</small><strong id="winnerName">Pilot</strong
+            ><span id="winnerTime">0:00.0</span>
+          </div>
+        </aside>
+      </section>
+      <footer class="results-bottom">
+        <div class="result-tabs">
+          <button class="result-tab active" id="resultTabRace" type="button">
+            <b>01</b>your race</button
+          ><button class="result-tab" id="resultTabStandings" type="button">
+            <b>02</b>standings
+          </button>
+        </div>
+        <div class="result-actions">
+          <button class="result-action" id="resultReplay" type="button">view replay</button
+          ><button class="result-action" id="resultMainMenu" type="button">main menu</button
+          ><button class="result-action primary" id="resultContinue" type="button">continue</button
+          ><button class="result-action primary" id="resultRaceAgain" type="button" hidden>
+            race again
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="race-transition" id="raceTransition"></div>
+</section>

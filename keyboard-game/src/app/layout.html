@@ -1,0 +1,64 @@
+<div id="app">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="cut"></div>
+  <canvas id="fx"></canvas>
+  <div class="horizon"></div>
+  <div class="fade-lines"></div>
+  <div class="vignette"></div>
+  <div class="scan"></div>
+
+  <div class="topbar">
+    <div class="brand-mini">Hoverline / race control</div>
+    <div class="corner-info">Free Race // Flight setup</div>
+  </div>
+
+  <!-- HOVERLINE_SCREENS -->
+  <div class="kbd-row">
+    <span><b>↑↓ / WASD</b> navigate</span><span><b>Enter</b> select</span
+    ><span><b>Esc</b> back</span>
+  </div>
+
+  <div class="modal" id="optionsModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>System Options</h3>
+        <button class="x" id="closeOptions">×</button>
+      </div>
+      <div class="settings">
+        <div class="setting">
+          <label><span>Render detail</span><span id="qualityTxt">Quality</span></label>
+          <div class="seg" id="qualitySeg">
+            <button>Performance</button><button class="active">Quality</button
+            ><button>Ultra</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label><span>Camera shake</span><span>Soft</span></label>
+          <div class="seg">
+            <button>Off</button><button class="active">Soft</button><button>Full</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label><span>Music</span><span id="musicVal">78%</span></label
+          ><input type="range" min="0" max="100" value="78" id="music" />
+        </div>
+        <div class="setting">
+          <label><span>FX</span><span id="fxVal">88%</span></label
+          ><input type="range" min="0" max="100" value="88" id="fxRange" />
+        </div>
+        <div class="setting">
+          <label><span>Steering sensitivity</span><span id="steerVal">100%</span></label
+          ><input type="range" min="60" max="140" value="100" id="steer" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate">
+    <div class="rotate-box">
+      <div class="rotate-icon">↻</div>
+      <h2>Rotate device</h2>
+      <p>Hoverline is designed for landscape play. Rotate your device to continue.</p>
+    </div>
+  </div>
+</div>

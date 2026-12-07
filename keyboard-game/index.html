@@ -3,40 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#06070b" />
-    <title>Hoverline · Main Menu</title>
+    <meta name="theme-color" content="#05060d" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Hoverline · Keyboard Edition</title>
   </head>
   <body>
-    <main class="main-menu">
-      <div class="menu-topline"><span>HOVERLINE // RACE CONTROL</span><span>FREE RACE</span></div>
-      <section class="menu-content" aria-labelledby="game-title">
-        <p class="menu-eyebrow">PILOT // FLIGHT SYSTEMS READY</p>
-        <h1 id="game-title">HOVERLINE<span class="title-mark"></span></h1>
-        <p class="menu-subtitle">Hover-ship racing. Pick your line. Take the lead.</p>
-        <a class="start-button" href="./race.html">
-          <span>START GAME</span><span class="button-arrow" aria-hidden="true">→</span>
-        </a>
-        <p class="menu-hint">Choose your circuit and pilot on the next screen.</p>
-      </section>
-      <section class="controls-panel" aria-labelledby="controls-title">
-        <div class="controls-heading">
-          <h2 id="controls-title">KEYBOARD CONTROLS</h2>
-          <span>READY WHEN YOU ARE</span>
-        </div>
-        <div class="controls-grid">
-          <div><kbd>W</kbd><kbd>↑</kbd><span>Accelerate</span></div>
-          <div><kbd>S</kbd><kbd>↓</kbd><span>Brake</span></div>
-          <div><kbd>A</kbd><kbd>D</kbd><span>Steer</span></div>
-          <div><kbd>SHIFT</kbd><kbd>X</kbd><span>Drift</span></div>
-          <div><kbd>SPACE</kbd><kbd>E</kbd><span>Turbo</span></div>
-          <div><kbd>Q</kbd><span>Pilot ability</span></div>
-          <div><kbd>C</kbd><span>Change view</span></div>
-          <div><kbd>R</kbd><span>Reset</span></div>
-          <div><kbd>ESC</kbd><kbd>P</kbd><span>Pause</span></div>
-        </div>
-      </section>
-      <footer class="menu-footer"><span>NO CAMERA REQUIRED</span><span>HOVERLINE // KEYBOARD EDITION</span></footer>
-    </main>
-    <script type="module" src="./src/menu.js"></script>
+    <div id="boot-loading" role="status">
+      <strong>HOVERLINE</strong><span>Preparing flight systems…</span>
+    </div>
+    <main id="hoverline-root" hidden></main>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
