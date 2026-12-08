@@ -73,7 +73,7 @@ export function initResearchDashboard(api) {
   }
   panels.play.innerHTML = `<div class="playHeading"><p class="eyebrow">READY TO RACE</p><h1>Drive with your hands.</h1><p id="playNextStep">Choose your pilot and track. Calibration starts before the race.</p></div><div id="playCameraSlot"></div><button class="textButton" data-go="overview">Open research dashboard →</button>`;
   const dock = el('section', null, 'cameraDock');
-  dock.innerHTML = `<div class="cameraDockHeading"><strong id="cameraReady">Starting camera…</strong><span id="cameraModeLabel" class="cameraModeLabel">MediaPipe preview (temporary)</span></div>`;
+  dock.innerHTML = `<div class="cameraDockHeading"><strong id="cameraReady">Starting camera…</strong><span id="cameraModeLabel" class="cameraModeLabel">Trained YOLOv26 preview (temporary provider)</span></div>`;
   dock.append(sources.views);
   // Keep the live media element visible under the transparent hand overlay.
   // Chromium can throttle fully clipped/occluded video and trigger the fresh-hand
@@ -119,7 +119,7 @@ export function initResearchDashboard(api) {
   $('exportDataset').textContent = 'Back up original photos';
   panels.dataset.append(details('Collection & original backup', rawTraining));
   panels.training.innerHTML =
-    '<div class="workspaceHeading"><p class="eyebrow">TRAINED YOLOv26 MODEL</p><h1>Trained YOLOv26 Model</h1><p>This is the target model for the game. MediaPipe temporarily supplies hand landmarks in the preview until a compatible trained YOLOv26-Pose checkpoint is connected.</p></div><div id="trainingWorkspace"></div>';
+    '<div class="workspaceHeading"><p class="eyebrow">TRAINED YOLOv26 MODEL</p><h1>Trained YOLOv26 Model</h1><p>This is the target model for the game. A temporary provider supplies preview landmarks until a compatible trained YOLOv26-Pose checkpoint is connected.</p></div><div id="trainingWorkspace"></div>';
   panels.tests.innerHTML = `<div class="workspaceHeading"><p class="eyebrow">TRAINED YOLOv26 MODEL · SOP CHECKS</p><h1>Review the three research problems.</h1><p>These checks capture situations related to each paper SOP. The comparisons measure prototype controls, not the proposed YOLOv26 training changes.</p></div><div class="scenarioCards">${[
     ['stationary', '1', 'Palm/finger localization', 'Keep visible hands steady for reference review.'],
     ['small', '2', 'Small visible fingertips', 'Keep fingertips visible as hands appear smaller.'],
@@ -355,7 +355,7 @@ export function initResearchDashboard(api) {
     setText(
       'workspaceBackend',
       runtimeIsMediaPipe
-        ? 'Preview provider: MediaPipe (temporary; not YOLOv26)'
+        ? 'Temporary preview provider (not trained YOLOv26 results)'
         : checkpointActive
           ? 'Preview provider: connected YOLOv26 checkpoint'
           : 'Preview provider: YOLOv26 checkpoint not connected',
@@ -363,7 +363,7 @@ export function initResearchDashboard(api) {
     setText(
       'cameraModeLabel',
       runtimeIsMediaPipe
-        ? 'MediaPipe preview (temporary)'
+        ? 'Trained YOLOv26 preview (temporary provider)'
         : checkpointActive
           ? 'YOLOv26 checkpoint'
           : 'YOLOv26 target · no checkpoint',

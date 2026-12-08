@@ -116,7 +116,7 @@ const config = () => ({
   fingerTauMs: 40,
   confidence: 0.5,
 });
-const mediaPipeMetadata = () => ({
+const previewProviderMetadata = () => ({
   backend: 'MediaPipe temporary demo provider',
   targetModel: 'Trained YOLOv26 Model',
   checkpoint: 'MediaPipe Hand Landmarker asset (temporary preview)',
@@ -126,7 +126,7 @@ const mediaPipeMetadata = () => ({
 const hybridSop2Active = () =>
   $('backend').value === 'hybrid' && evidence.active && evidence.run?.metadata.scenario === 'small';
 const liveDetectorMetadata = () =>
-  $('backend').value === 'hybrid' && !hybridSop2Active() ? mediaPipeMetadata() : detectorMetadata;
+  $('backend').value === 'hybrid' && !hybridSop2Active() ? previewProviderMetadata() : detectorMetadata;
 function updateSopIndicators(out, result) {
   const c = config(),
     crops = result?.crops?.length || 0,
@@ -156,10 +156,10 @@ function updateSopIndicators(out, result) {
     ? 'The pretrained detector returns whole-person boxes, not hand or fingertip landmarks. Its hand PCK is scored as missed visible points; person boxes are reported separately.'
     : hybridSelected && !hybridFrame
       ? hybrid
-        ? 'This frame uses MediaPipe only. YOLO runs on sampled Small visible fingertips test photos; live controls otherwise avoid detector lag.'
-        : 'YOLO runs only on sampled Small visible fingertips test photos. Live controls and other evidence scenarios use MediaPipe.'
+        ? 'This frame uses the temporary preview provider. YOLO runs on sampled Small visible fingertips test photos; live controls otherwise avoid detector lag.'
+        : 'YOLO runs only on sampled Small visible fingertips test photos. Live controls and other evidence scenarios use the temporary preview provider.'
       : hybridFrame
-        ? `YOLOv26 hand boxes guide MediaPipe crops; full-frame MediaPipe is the paired baseline. ${proposals} YOLO box proposal(s), ${crops} crop pass(es). Not YOLO fingertip tracking or P2.`
+        ? `YOLOv26 hand boxes guide preview crops; the full-frame preview is the paired baseline. ${proposals} YOLO box proposal(s), ${crops} crop pass(es). Not YOLO fingertip tracking or P2.`
         : evidence.active
           ? `Paired full-frame and 640x640 crop-refined outputs: ${crops} pass(es) on this frame. This is not YOLO P2.`
           : c.roi
@@ -178,11 +178,11 @@ function updateSopIndicators(out, result) {
   $('evidenceBackend').textContent = vanillaSelected
     ? 'Generic COCO-pretrained YOLOv26 person-box control · no hand/fingertip keypoints.'
     : hybrid
-      ? 'YOLOv26 hand-box-assisted MediaPipe landmarks (hybrid; not YOLO fingertip tracking or P2).'
+      ? 'Trained YOLOv26 hand-box-assisted landmark preview (hybrid; not YOLO fingertip tracking or P2).'
       : hybridSelected
-        ? 'Hybrid ready for SOP2; live controls use MediaPipe.'
+        ? 'Hybrid ready for SOP 2; live controls use the temporary preview provider.'
         : $('backend').value === 'mediapipe'
-          ? 'Target: YOLOv26-Pose · Preview provider: MediaPipe temporary (not YOLOv26 results).'
+          ? 'Target: Trained YOLOv26-Pose · temporary preview active (not trained-model results).'
           : running
             ? `Target: YOLOv26-Pose · Runtime provider: ${detectorMetadata.backend || 'connected checkpoint'}`
             : 'Target: YOLOv26-Pose · Runtime provider: checkpoint not started.';
@@ -242,7 +242,7 @@ $('evidenceStart').onclick = async () => {
       scenario: $('evidenceScenario').value,
       detector:
         $('backend').value === 'hybrid' && $('evidenceScenario').value !== 'small'
-          ? mediaPipeMetadata()
+          ? previewProviderMetadata()
           : structuredClone(detectorMetadata),
       liveConfig: config(),
       frameSize: { width: $('video').videoWidth, height: $('video').videoHeight },
@@ -763,7 +763,7 @@ async function start() {
     if ($('backend').value === 'mediapipe' || $('backend').value === 'hybrid')
       await prepareWorker();
     if ($('backend').value === 'mediapipe') {
-      detectorMetadata = mediaPipeMetadata();
+      detectorMetadata = previewProviderMetadata();
     } else if ($('backend').value === 'hybrid') {
       const r = await fetch('http://127.0.0.1:8000/health', { signal: AbortSignal.timeout(5000) });
       if (!r.ok)
@@ -816,9 +816,9 @@ async function start() {
     $('stop').disabled = $('calibrate').disabled = $('record').disabled = false;
     notice(
       $('backend').value === 'mediapipe'
-        ? 'MediaPipe preview active. Camera images remain on this computer.'
+        ? 'Trained YOLOv26 preview selected. Camera images remain on this computer; the temporary provider is active until the checkpoint is connected.'
         : $('backend').value === 'hybrid'
-          ? 'Hybrid selected: live controls use MediaPipe; YOLO box assistance runs only on sampled Small visible fingertips SOP2 frames.'
+          ? 'Hybrid selected: live controls use the temporary preview provider; YOLO box assistance runs only on sampled Small visible fingertips SOP 2 frames.'
           : $('backend').value === 'vanilla'
             ? 'Generic COCO-pretrained YOLOv26 control active: whole-person boxes only; no hand/fingertip landmarks.'
             : 'Trained YOLOv26 Model checkpoint connected. Verify its provenance and save its hash with every trial.',

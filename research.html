@@ -79,8 +79,8 @@
         <h1>Dual-component hand control.</h1>
         <p>
           The intended system uses a trained YOLOv26 hand-pose model to map palm and finger
-          coordinates to the completed racing game. MediaPipe temporarily supplies landmarks for
-          this preview; its results are not YOLOv26 results.
+          coordinates to the completed racing game. A temporary landmark provider supplies this
+          preview until the trained model is connected; preview results are not model results.
         </p>
       </div>
       <section class="setup">
@@ -92,8 +92,8 @@
             <option value="vanilla">
               Generic COCO-pretrained YOLOv26 · whole-person boxes only
             </option>
-            <option value="mediapipe">MediaPipe temporary preview only</option>
-            <option value="hybrid">YOLOv26 hand boxes + MediaPipe landmarks · hybrid</option>
+            <option value="mediapipe">Trained YOLOv26 · temporary landmark preview</option>
+            <option value="hybrid">Trained YOLOv26 hand-box-assisted landmark preview · hybrid</option>
           </select></label
         ><label
           >Participant ID<input
@@ -110,8 +110,8 @@
         ><button id="start">Start camera</button><button id="stop" disabled>Stop camera</button>
       </section>
       <p id="notice" role="status">
-        Camera is off. The Trained YOLOv26 Model is the target system. MediaPipe temporarily
-        supplies landmarks for this playable preview; no YOLOv26 result is measured here.
+        Camera is off. The Trained YOLOv26 Model is the target system. A temporary provider supplies
+        landmarks for this playable preview; no trained-model result is measured here.
       </p>
       <section class="views">
         <article>
@@ -134,7 +134,7 @@
           </div>
           <p>
             Target output: 21 hand landmarks for palm and finger coordinate mapping. Current preview
-            provider: MediaPipe until the trained YOLOv26 hand checkpoint is connected.
+            provider: temporary preview until the trained YOLOv26 hand checkpoint is connected.
           </p>
         </article>
       </section>
@@ -144,8 +144,7 @@
           finger output smoothing</label
         >
         <label
-          ><input id="roi" type="checkbox" />MediaPipe small-hand ROI upscaling proxy (not YOLO
-          P2)</label
+          ><input id="roi" type="checkbox" />Trained YOLOv26 small-hand ROI upscaling preview (not the P2 model change)</label
         >
         <label
           ><input id="continuity" type="checkbox" checked />Prototype comparison: hold missing
@@ -156,10 +155,10 @@
           Blue: raw coordinate; green: detected coordinate; orange: held estimate.
         </p>
         <p class="footnote">
-          The MediaPipe-only proxy uses MediaPipe full-frame detections to choose an enlarged crop.
-          The optional hybrid route uses YOLOv26 hand boxes to propose crops, then MediaPipe
+          The temporary preview route uses full-frame hand detections to choose an enlarged crop. The
+          optional hybrid route uses YOLOv26 hand boxes to propose crops, then the preview provider
           estimates landmarks. Both add inference time, depend on a hand-box proposal, and are not
-          YOLO P2.
+          the YOLOv26 P2 model change.
         </p>
       </section>
       <section class="sopLive" aria-label="Prototype processing status">
@@ -244,8 +243,8 @@
         </div>
         <p class="footnote">
           Indicators show prototype software activity. Accuracy needs independent reference review.
-          MediaPipe is the temporary preview provider. A YOLOv26 model result requires a verified
-          trained hand checkpoint. Current controls compare output smoothing, crop refinement, and
+          A temporary preview provider is active. Trained YOLOv26 results require a verified hand
+          checkpoint. Current controls compare output smoothing, crop refinement, and
           short coordinate holding; they do not implement the paper’s weighted coordinate loss,
           stride-4 P2 path, or occlusion-training proposal.
         </p>

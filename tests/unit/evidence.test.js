@@ -308,8 +308,8 @@ test('hybrid evidence reports box proposals separately from crop attempts and ti
   const pdf = await buildEvidencePdf(report).text();
   assert.match(pdf, /YOLO box proposals/);
   assert.match(pdf, /YOLO box inference p95/);
-  assert.match(pdf, /Full-frame MediaPipe baseline/);
-  assert.match(pdf, /Full-frame MediaPipe inference p95/);
+  assert.match(pdf, /Full-frame temporary preview baseline/);
+  assert.match(pdf, /Full-frame preview inference p95/);
 });
 test('YOLO-Pose evidence labels raw output as a within-model reference', async () => {
   const input = run(1);

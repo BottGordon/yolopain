@@ -481,13 +481,13 @@
       </div>
       <div class="sop-answer">
         <h3>Trained YOLOv26 Model: Intended System</h3>
-        <p>The completed racing game is designed to receive palm and finger coordinates from a trained YOLOv26-Pose model. MediaPipe is the temporary provider in this preview. MediaPipe output, model metadata, and measurements must not be presented as YOLOv26 results.</p>
+        <p>The completed racing game is designed to receive palm and finger coordinates from a trained YOLOv26-Pose model. A temporary provider supplies this preview until the trained model is connected; preview output, model metadata, and measurements must not be presented as YOLOv26 results.</p>
       </div>
       <div class="sop-answer">
         <h3>Current Implementation Status</h3>
         <ul>
           <li>The game and frontend are available as the target Trained YOLOv26 Model system.</li>
-          <li>MediaPipe temporarily supplies landmarks so the gameplay and interface can be demonstrated.</li>
+          <li>A temporary provider supplies landmarks so the gameplay and interface can be demonstrated.</li>
           <li>The proposed weighted coordinate loss, stride-4 P2 path, and occlusion-training changes are not implemented in the current preview.</li>
           <li>YOLOv26 model-level conclusions require a compatible trained checkpoint and controlled tests using that checkpoint.</li>
         </ul>

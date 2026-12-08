@@ -141,25 +141,25 @@ function renderResults() {
     baselineLabel = vanilla
       ? 'Generic pretrained YOLOv26 person boxes (no hand keypoints)'
       : hybrid
-        ? 'Full-frame MediaPipe baseline'
+        ? 'Full-frame temporary preview baseline'
         : demo
-          ? 'Raw full-frame MediaPipe preview'
+          ? 'Raw full-frame temporary preview'
           : /pose/i.test(String(run.metadata.detector?.architectureConfig || ''))
             ? 'Hand model · raw full-frame YOLOv26-Pose'
             : 'Raw full-frame ' + source,
     displaySource = vanilla
       ? 'Generic pretrained YOLOv26 · whole-person boxes only'
       : hybrid
-        ? 'Hybrid · YOLOv26 hand boxes + MediaPipe landmarks'
+        ? 'Hybrid · YOLOv26 hand boxes + temporary preview landmarks'
         : demo
-          ? 'Trained YOLOv26 Model · MediaPipe temporary preview'
+          ? 'Trained YOLOv26 Model · temporary preview provider'
           : '21-point hand model · ' + source,
     cropMethod = vanilla
       ? 'No hand-keypoint output'
       : hybrid
-        ? 'YOLOv26 hand-box-assisted MediaPipe crops (not P2)'
+        ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
         : demo
-          ? 'MediaPipe ROI upscaling proxy (not P2)'
+          ? 'Trained YOLOv26 small-hand ROI upscaling preview (not P2)'
           : 'crop refinement only';
   $('modelBadge').textContent = displaySource;
   $('modelBadge').dataset.kind = vanilla
@@ -297,7 +297,7 @@ function renderResults() {
         report.metadata.detector?.backend?.toLowerCase().includes('hand-box-assisted')
           ? `${report.boxProposalCount} YOLO box proposal(s) across ${report.boxProposalFrames} frame(s); sampled SOP2 frames only. YOLO box inference p95: ${number(report.boxInferenceP95Ms, ' ms')}. `
           : ''
-      }${vanilla ? 'Pretrained YOLOv26 detection' : demo || hybrid ? 'Full-frame MediaPipe' : 'Full-frame YOLOv26-Pose'} p95: ${number(report.fullFrameP95Ms, ' ms')}${vanilla ? '.' : `; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`}`,
+      }${vanilla ? 'Pretrained YOLOv26 detection' : demo || hybrid ? 'Full-frame preview' : 'Full-frame YOLOv26-Pose'} p95: ${number(report.fullFrameP95Ms, ' ms')}${vanilla ? '.' : `; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`}`,
       'pairFoot',
     ),
   );

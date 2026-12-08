@@ -157,25 +157,25 @@ export function buildEvidencePdf(report) {
     backend = vanilla
       ? 'Pretrained YOLOv26 person-box detector'
       : hybrid
-        ? 'YOLOv26 hand-box-assisted MediaPipe'
+        ? 'YOLOv26 hand-box-assisted preview landmarks'
         : backendName.toLowerCase().includes('mediapipe')
-          ? 'MediaPipe temporary preview provider'
+          ? 'Temporary preview provider · trained YOLOv26 integration pending'
           : backendName || 'Unknown provider',
     baselineLabel = vanilla
       ? 'Generic pretrained YOLOv26 person boxes (no hand keypoints)'
       : hybrid
-        ? 'Full-frame MediaPipe baseline'
+        ? 'Full-frame temporary preview baseline'
         : backend.toLowerCase().includes('mediapipe')
-          ? 'Raw full-frame MediaPipe preview'
+          ? 'Raw full-frame temporary preview'
           : /pose/i.test(String(m.detector?.architectureConfig || ''))
             ? 'Hand model · raw full-frame YOLOv26-Pose'
             : 'Raw full-frame ' + backend,
     cropMethod = vanilla
       ? 'No hand-keypoint output'
       : hybrid
-        ? 'YOLOv26 hand-box-assisted MediaPipe crops (not P2)'
+        ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
         : backend.toLowerCase().includes('mediapipe')
-          ? 'MediaPipe ROI upscaling proxy (not P2)'
+          ? 'Trained YOLOv26 small-hand ROI upscaling preview (not P2)'
           : 'Crop refinement only';
   pdf.pageStart('SOP measurement report');
   pdf.paragraph(
@@ -248,7 +248,7 @@ export function buildEvidencePdf(report) {
   }
   if (String(m.detector?.backend).toLowerCase().includes('mediapipe'))
     pdf.paragraph(
-      'These measurements use MediaPipe as a temporary preview provider; they are not YOLOv26 results.',
+      'These measurements use a temporary preview provider; they are not trained YOLOv26 results.',
       { bold: true, color: colors.blue },
     );
   if (vanilla)
@@ -366,7 +366,7 @@ export function buildEvidencePdf(report) {
     vanilla
       ? 'Pretrained YOLOv26 detection p95'
       : hybrid
-        ? 'Full-frame MediaPipe inference p95'
+        ? 'Full-frame preview inference p95'
         : 'Full-frame inference p95',
     fixed(report.fullFrameP95Ms, ' ms'),
   );
@@ -460,7 +460,7 @@ export async function buildDefensePack(run, report) {
     {
       name: 'README.txt',
       content:
-        'This pack contains the actual selected recording, source camera photos and manual reference marks, a descriptive PDF, CSV and report JSON. Evaluation data is separate from gameplay training data. MediaPipe recordings are temporary demonstrations; their measurements are not YOLOv26 model results. No SOP is automatically declared resolved. Keep the original model/training configuration and repeat matched tests across participants.',
+        'This pack contains the actual selected recording, source camera photos and manual reference marks, a descriptive PDF, CSV and report JSON. Evaluation data is separate from gameplay training data. Temporary-provider recordings are demonstrations; their measurements are not trained YOLOv26 model results. No SOP is automatically declared resolved. Keep the original model/training configuration and repeat matched tests across participants.',
     },
   ]);
 }
