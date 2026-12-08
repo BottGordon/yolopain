@@ -139,7 +139,7 @@ test('SOP check captures paired frames, requires manual references, persists rev
   expect(report.metadata.detector.backend).toBe('temporary preview provider demo provider');
   expect(report.cropPassFrames).toBeGreaterThan(0);
   expect(report.cropInclusiveP95Ms).toBeGreaterThan(report.fullFrameP95Ms);
-  expect(report.limitations.join(' ')).toContain('MediaPipe VIDEO mode uses temporal tracking');
+  expect(report.limitations.join(' ')).toContain('VIDEO mode with temporal tracking');
   expect(report.results.raw.accuracy.all.visibleReferencePoints).toBe(10);
   expect(report.results.raw.accuracy.all.detectedPCK).toBeCloseTo(0.9);
   expect(report.results.raw.staticMeanStepPx).toBeNull();

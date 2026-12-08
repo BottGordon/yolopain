@@ -503,8 +503,8 @@ export function analyzeEvidence(run) {
       'YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
       ...(isMediaPipe
         ? [
-            'MediaPipe is a temporary preview provider; its measurements are not YOLOv26 results.',
-            'MediaPipe VIDEO mode uses temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
+            'The temporary preview provider is not the trained YOLOv26 model; its measurements are not YOLOv26 results.',
+            'The temporary preview provider uses VIDEO mode with temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
           ]
         : []),
       ...(isVanilla
