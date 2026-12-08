@@ -1,4 +1,4 @@
-﻿import '../styles/research.css';
+import '../styles/research.css';
 import { DualComponentTracker, HandControls, HandPointer, calibrationHands } from './core.js';
 import { summarizeFrames, toCsv } from './metrics.js';
 import { GameplayCollector } from './training-data.js';
@@ -179,8 +179,8 @@ function updateSopIndicators(out, result) {
     ? 'Generic COCO-pretrained YOLOv26 person-box control · no hand/fingertip keypoints.'
     : hybrid
       ? 'Trained YOLOv26 hand-box-assisted landmark preview (hybrid; not YOLO fingertip tracking or P2).'
-      : hybridSelected
-        ? 'Hybrid ready for SOP 2; live controls use the temporary preview provider.'
+        : hybridSelected
+          ? 'Hybrid ready for SOP 2.'
         : $('backend').value === 'v26'
           ? 'Target: Trained YOLOv26-Pose · temporary preview active (not trained-model results).'
           : running
@@ -521,6 +521,7 @@ function accept(result) {
       status: 'processing too slow · braking',
     };
   channel.postMessage({ type: 'control', ...command, timestamp: Date.now(), frameId });
+  dashboard?.updateHandControl(command);
   if (!soloStart)
     $('controlStatus').textContent =
       `${armed ? 'Armed · ' + command.status : 'Disarmed'} · steering ${command.steer.toFixed(2)} · throttle ${command.throttle} · brake ${command.brake}`;
