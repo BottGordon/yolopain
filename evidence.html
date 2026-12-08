@@ -7,7 +7,8 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="./research.html">HOVERLINE <span>TRAINED YOLOv26 MODEL · SOP EVIDENCE</span></a
+      <a class="brand" href="./research.html"
+        >HOVERLINE <span>TRAINED YOLOv26 MODEL · SOP EVIDENCE</span></a
       ><span id="modelBadge" class="badge">No check loaded</span>
     </header>
     <main>
@@ -15,7 +16,9 @@
         <p class="eyebrow">FROM ACTIVITY TO MEASUREMENTS</p>
         <h1>Make the difference visible.</h1>
         <p>
-          This prototype preview is for the Trained YOLOv26 Model game system. MediaPipe temporarily supplies landmarks until the trained checkpoint is connected. Review manual reference points and interpret every measurement as a prototype processing comparison, not a trained YOLOv26 result.
+          Review manual reference points, then compare the hand model with the generic pretrained
+          detector on the exact same saved photos. The generic control returns person boxes only;
+          its hand-keypoint PCK is not applicable.
         </p>
       </div>
       <ol class="steps">
@@ -53,8 +56,28 @@
           <div><small>Reviewed photos</small><strong id="reviewFact">—</strong></div>
           <div><small>Model / provenance</small><span id="modelFact">—</span></div>
         </section>
+        <section id="capabilityControl" class="notesSection" hidden>
+          <h2>Compare hand capability with the generic pretrained control</h2>
+          <p>
+            The generic pretrained YOLOv26 control returns person boxes and has no hand-keypoint
+            head. Run it on these exact saved photos. Its hand PCK is not applicable; the hand
+            checkpoint's hand detection and localization are reported separately.
+          </p>
+          <div class="actions">
+            <button id="runCapabilityControl">
+              Run generic pretrained YOLOv26 control on these photos
+            </button>
+          </div>
+          <p id="capabilityControlStatus" role="status" aria-live="polite">
+            Control comparison has not been run.
+          </p>
+          <div id="capabilityResults"></div>
+        </section>
         <p class="scope">
-          Target system: Trained YOLOv26 Model. Current preview provider: MediaPipe (temporary). This workbench evaluates prototype output smoothing, crop refinement and 300 ms holding. It does not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal. Do not interpret MediaPipe measurements as YOLOv26 results.
+          Model-capability comparison and processing-feature tests are separate. The generic
+          pretrained control has no hand-keypoint head. Smoothing, crop refinement and 300 ms
+          holding are prototypes; this workbench does not implement the paper’s weighted coordinate
+          loss, stride-4 P2 path or occlusion-training proposal.
         </p>
         <section class="resultCards" aria-label="SOP comparisons">
           <article>
@@ -83,7 +106,10 @@
             <span id="continuityState" class="badge">No check loaded</span>
             <div id="continuityResults"></div>
             <p class="explain">
-              The paper proposes training-time occlusion augmentation, supervision for reliable occluded points, and 2D bone-vector supervision. This prototype only holds recent coordinates briefly; it cannot infer hidden landmarks. Held availability and measured visible-point coordinates are reported separately.
+              The paper proposes training-time occlusion augmentation, supervision for reliable
+              occluded points, and 2D bone-vector supervision. This prototype only holds recent
+              coordinates briefly; it cannot infer hidden landmarks. Held availability and measured
+              visible-point coordinates are reported separately.
             </p>
           </article>
         </section>
@@ -136,7 +162,7 @@
                   disabled
                 >
                   <option value="none">Hidden · reference marking</option>
-                  <option value="raw">Baseline · raw detector</option>
+                  <option value="raw">Raw selected-provider output</option>
                   <option value="smoothing">Smoothing only</option>
                   <option value="crop">Crop only</option>
                   <option value="continuity">Holding only</option>

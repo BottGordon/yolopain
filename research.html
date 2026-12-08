@@ -86,8 +86,14 @@
       <section class="setup">
         <label
           >Model route<select id="backend">
-            <option value="mediapipe">MediaPipe temporary preview · YOLOv26 target</option>
-            <option value="yolo">Trained YOLOv26 Model - connected hand checkpoint</option>
+            <option value="yolo" selected>
+              Hand model · connected YOLOv26-Pose checkpoint (21 keypoints)
+            </option>
+            <option value="vanilla">
+              Generic COCO-pretrained YOLOv26 · whole-person boxes only
+            </option>
+            <option value="mediapipe">MediaPipe temporary preview only</option>
+            <option value="hybrid">YOLOv26 hand boxes + MediaPipe landmarks · hybrid</option>
           </select></label
         ><label
           >Participant ID<input
@@ -103,7 +109,10 @@
           </select></label
         ><button id="start">Start camera</button><button id="stop" disabled>Stop camera</button>
       </section>
-      <p id="notice" role="status">Camera is off. The Trained YOLOv26 Model is the target system. MediaPipe temporarily supplies landmarks for this playable preview; no YOLOv26 result is measured here.</p>
+      <p id="notice" role="status">
+        Camera is off. The Trained YOLOv26 Model is the target system. MediaPipe temporarily
+        supplies landmarks for this playable preview; no YOLOv26 result is measured here.
+      </p>
       <section class="views">
         <article>
           <div class="viewLabel">
@@ -123,22 +132,56 @@
           <div class="camera">
             <canvas id="enhCanvas" width="640" height="480"></canvas>
           </div>
-          <p>Target output: 21 hand landmarks for palm and finger coordinate mapping. Current preview provider: MediaPipe until the trained YOLOv26 hand checkpoint is connected.</p>
+          <p>
+            Target output: 21 hand landmarks for palm and finger coordinate mapping. Current preview
+            provider: MediaPipe until the trained YOLOv26 hand checkpoint is connected.
+          </p>
         </article>
       </section>
       <section class="settings">
-        <label><input id="smooth" type="checkbox" checked />Prototype comparison: separate palm and finger output smoothing</label>
-        <label><input id="roi" type="checkbox" />MediaPipe small-hand ROI upscaling proxy (not YOLO P2)</label>
-        <label><input id="continuity" type="checkbox" checked />Prototype comparison: hold missing output for at most 300 ms</label>
-        <p>These post-detection controls do not implement the proposed YOLOv26 training changes. Blue: raw coordinate; green: detected coordinate; orange: held estimate.</p>
-        <p class="footnote">The proxy first detects a hand in the full frame, then enlarges a crop to 640x640 and runs MediaPipe again. It adds inference time, cannot recover a hand missed in the first pass, and is not a YOLO P2 feature path.</p>
+        <label
+          ><input id="smooth" type="checkbox" checked />Prototype comparison: separate palm and
+          finger output smoothing</label
+        >
+        <label
+          ><input id="roi" type="checkbox" />MediaPipe small-hand ROI upscaling proxy (not YOLO
+          P2)</label
+        >
+        <label
+          ><input id="continuity" type="checkbox" checked />Prototype comparison: hold missing
+          output for at most 300 ms</label
+        >
+        <p>
+          These post-detection controls do not implement the proposed YOLOv26 training changes.
+          Blue: raw coordinate; green: detected coordinate; orange: held estimate.
+        </p>
+        <p class="footnote">
+          The MediaPipe-only proxy uses MediaPipe full-frame detections to choose an enlarged crop.
+          The optional hybrid route uses YOLOv26 hand boxes to propose crops, then MediaPipe
+          estimates landmarks. Both add inference time, depend on a hand-box proposal, and are not
+          YOLO P2.
+        </p>
       </section>
       <section class="sopLive" aria-label="Prototype processing status">
-        <article><span>Palm/finger output smoothing</span><strong id="sop1State">Waiting for camera</strong><small>Prototype coordinate stabilization only</small></article>
-        <article><span>Small-hand crop refinement</span><strong id="sop2State">OFF</strong><small id="sop2Detail">The crop pass is a prototype comparison, not the proposed P2 architecture</small></article>
-        <article><span>Short coordinate hold</span><strong id="sop3State">Waiting for camera</strong><small>Orange points are held estimates, up to 300 ms; hidden landmarks are not inferred</small></article>
+        <article>
+          <span>Palm/finger output smoothing</span><strong id="sop1State">Waiting for camera</strong
+          ><small>Prototype coordinate stabilization only</small>
+        </article>
+        <article>
+          <span>Small-hand crop refinement</span><strong id="sop2State">OFF</strong
+          ><small id="sop2Detail"
+            >The crop pass is a prototype comparison, not the proposed P2 architecture</small
+          >
+        </article>
+        <article>
+          <span>Short coordinate hold</span><strong id="sop3State">Waiting for camera</strong
+          ><small
+            >Orange points are held estimates, up to 300 ms; hidden landmarks are not
+            inferred</small
+          >
+        </article>
       </section>
-      
+
       <section class="metrics">
         <!-- Measurements are activity/coverage indicators, not accuracy verdicts. -->
         <article>
@@ -159,12 +202,16 @@
         </article>
       </section>
       <section class="evidenceCapture">
-        <h2>Trained YOLOv26 Model · research checks</h2>
-        <p id="evidenceBackend">Target: YOLOv26-Pose · Preview provider: MediaPipe temporary (not YOLOv26 results).</p>
+        <h2>21-point hand model · research checks</h2>
+        <p id="evidenceBackend">
+          Target: connected 21-keypoint hand checkpoint. The generic pretrained control has no hand
+          landmarks.
+        </p>
         <p>
-          Record a 10-second prototype check. The same frames are compared with each post-detection
-          feature on and off. Source photos stay on this computer for manual review. These checks
-          do not yet run the proposed YOLOv26 training changes.
+          Record a 10-second check. Processing variants use the same frames. After marking the saved
+          photos, run the generic pretrained control on those exact photos from SOP evidence. Its
+          person boxes are reported separately; hand PCK is not applicable to that no-keypoint
+          control. These checks do not run the proposed YOLOv26 training changes.
         </p>
         <label
           >Test scenario<select id="evidenceScenario">
@@ -195,7 +242,13 @@
           >
           <button id="evidenceDownload" disabled>Download check JSON</button>
         </div>
-        <p class="footnote">Indicators show prototype software activity. Accuracy needs independent reference review. MediaPipe is the temporary preview provider. A YOLOv26 model result requires a verified trained hand checkpoint. Current controls compare output smoothing, crop refinement, and short coordinate holding; they do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.</p>
+        <p class="footnote">
+          Indicators show prototype software activity. Accuracy needs independent reference review.
+          MediaPipe is the temporary preview provider. A YOLOv26 model result requires a verified
+          trained hand checkpoint. Current controls compare output smoothing, crop refinement, and
+          short coordinate holding; they do not implement the paper’s weighted coordinate loss,
+          stride-4 P2 path, or occlusion-training proposal.
+        </p>
       </section>
       <section class="controls">
         <h2>Drive with your hands</h2>

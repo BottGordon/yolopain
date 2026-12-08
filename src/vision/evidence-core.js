@@ -26,7 +26,7 @@ export const POINT_NAMES = [
   'Little tip',
 ];
 export const METHODS = {
-  raw: 'Baseline · raw detector',
+  raw: 'Raw selected provider',
   smoothing: 'Prototype · smoothing only',
   crop: 'Prototype · crop refinement only',
   continuity: 'Prototype · bounded holding only',
@@ -73,6 +73,25 @@ export function validateEvidence(run) {
   const p = run.metadata.protocol;
   if (!p || p.pckThreshold !== 0.05 || p.smallPalmWidthRatio !== 0.125 || p.holdMs !== 300)
     throw Error('Unsupported evidence protocol.');
+  const modelComparison = run.metadata.modelComparison;
+  if (modelComparison) {
+    const sourcePhotos = run.frames.filter((frame) => frame.image);
+    if (
+      modelComparison.status !== 'complete' ||
+      modelComparison.controlModel?.backend !== 'Vanilla YOLOv26' ||
+      modelComparison.controlModel?.task !== 'detect' ||
+      modelComparison.controlModel?.keypoints !== 0 ||
+      typeof modelComparison.controlModel?.modelSha256 !== 'string' ||
+      !Number.isSafeInteger(modelComparison.pairedSourcePhotos) ||
+      modelComparison.pairedSourcePhotos !== sourcePhotos.length ||
+      sourcePhotos.some(
+        (frame) =>
+          !frame.modelControl ||
+          frame.modelControl.modelSha256 !== modelComparison.controlModel.modelSha256,
+      )
+    )
+      throw Error('The saved model-capability comparison is incomplete or inconsistent.');
+  }
   let last = -Infinity;
   const ids = new Set();
   for (const f of run.frames) {
@@ -103,6 +122,19 @@ export function validateEvidence(run) {
     }
     if (!finite(f.fullFrameMs) || f.fullFrameMs < 0 || !finite(f.detectorMs) || f.detectorMs < 0)
       throw Error('Invalid detector timing.');
+    if (
+      (f.boxInferenceMs != null && (!finite(f.boxInferenceMs) || f.boxInferenceMs < 0)) ||
+      (f.boxProposals != null && (!Number.isSafeInteger(f.boxProposals) || f.boxProposals < 0)) ||
+      (f.personBoxCount != null &&
+        (!Number.isSafeInteger(f.personBoxCount) || f.personBoxCount < 0)) ||
+      (f.modelControl != null &&
+        (!Number.isSafeInteger(f.modelControl.personBoxCount) ||
+          f.modelControl.personBoxCount < 0 ||
+          !finite(f.modelControl.inferenceMs) ||
+          f.modelControl.inferenceMs < 0 ||
+          typeof f.modelControl.modelSha256 !== 'string'))
+    )
+      throw Error('Invalid hybrid detector measurements.');
     if (
       f.image != null &&
       (typeof f.image !== 'string' ||
@@ -270,14 +302,63 @@ export function enhancementFinding(
   return `No improvement on this recording: ${name} ${direction} by ${amount}${sample}.`;
 }
 
+function capabilityComparison(run, replay, results) {
+  const comparison = run.metadata.modelComparison;
+  if (!comparison) return null;
+  const predictionsByFrame = new Map(
+      replay.map((frame) => [frame.frameId, frame.variants.raw.hands]),
+    ),
+    pairedFrames = run.frames.filter((frame) => frame.image && frame.modelControl);
+  let predictedHandInstances = 0,
+    handOutputFrames = 0,
+    reviewedReferenceHands = 0,
+    matchedReferenceHands = 0;
+  for (const frame of pairedFrames) {
+    const predictions = predictionsByFrame.get(frame.frameId) || [];
+    predictedHandInstances += predictions.length;
+    if (predictions.length) handOutputFrames++;
+    if (!frame.reference?.reviewed) continue;
+    reviewedReferenceHands += frame.reference.hands.length;
+    matchedReferenceHands += matchReference(
+      frame.reference.hands,
+      predictions,
+      run.metadata.frameSize,
+    ).filter((index) => index >= 0).length;
+  }
+  const reviewedPairedFrames = pairedFrames.filter((frame) => frame.reference?.reviewed);
+  return {
+    controlModel: comparison.controlModel,
+    pairedSourcePhotos: pairedFrames.length,
+    reviewedPairedPhotos: reviewedPairedFrames.length,
+    controlPersonBoxCount: pairedFrames.reduce(
+      (sum, frame) => sum + frame.modelControl.personBoxCount,
+      0,
+    ),
+    controlPersonBoxFrames: pairedFrames.filter((frame) => frame.modelControl.personBoxCount > 0)
+      .length,
+    controlInferenceP95Ms: percentile(
+      pairedFrames.map((frame) => frame.modelControl.inferenceMs),
+      0.95,
+    ),
+    controlHandKeypointPCK: null,
+    targetHandOutputFrames: handOutputFrames,
+    targetHandInstances: predictedHandInstances,
+    reviewedReferenceHands,
+    matchedReferenceHands,
+    targetHandInstanceRecall: reviewedReferenceHands
+      ? matchedReferenceHands / reviewedReferenceHands
+      : null,
+    targetHandPCK: results.raw.accuracy.all.detectedPCK,
+    targetSmallHandFingertipPCK: results.raw.accuracy.smallTips.detectedPCK,
+  };
+}
+
 export function analyzeEvidence(run) {
   const replay = compareEvidence(run),
     size = run.metadata.frameSize,
     reviewed = run.frames.filter((f) => f.reference?.reviewed),
     smallHandRatios = reviewed
-      .flatMap((f) =>
-        f.reference.hands.map((hand) => refGeometry(hand, size).scale / size.width),
-      )
+      .flatMap((f) => f.reference.hands.map((hand) => refGeometry(hand, size).scale / size.width))
       .filter((ratio) => ratio > 0),
     smallHandReferenceHands = smallHandRatios.filter(
       (ratio) => ratio <= run.metadata.protocol.smallPalmWidthRatio,
@@ -285,6 +366,9 @@ export function analyzeEvidence(run) {
     isMediaPipe = String(run.metadata.detector?.backend || '')
       .toLowerCase()
       .includes('mediapipe'),
+    isVanilla = String(run.metadata.detector?.backend || '')
+      .toLowerCase()
+      .includes('vanilla yolov26'),
     results = {};
   for (const method of Object.keys(METHODS)) {
     const groups = Object.fromEntries(
@@ -342,8 +426,18 @@ export function analyzeEvidence(run) {
       });
     });
     const denominator = run.frames.length * 42;
+    const accuracy = Object.fromEntries(
+      Object.entries(groups).map(([k, g]) => [k, summarizeGroup(g)]),
+    );
+    if (isVanilla) {
+      for (const summary of Object.values(accuracy)) {
+        summary.detectedPCK = null;
+        summary.outputPCK = null;
+        summary.detectedMeanErrorPx = null;
+      }
+    }
     results[method] = {
-      accuracy: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, summarizeGroup(g)])),
+      accuracy,
       extraPredictedHandsOnReviewedFrames: extraPredictedHands,
       detectedAvailability: observed / denominator,
       heldAvailability: held / denominator,
@@ -359,6 +453,7 @@ export function analyzeEvidence(run) {
           : 0,
     };
   }
+  const capability = capabilityComparison(run, replay, results);
   return {
     schema: 'hoverline.sop-report.v1',
     id: run.id,
@@ -371,9 +466,7 @@ export function analyzeEvidence(run) {
     referencePhotos: run.frames.filter((f) => f.image).length,
     reviewedFrames: reviewed.length,
     smallHandReferenceHands,
-    smallestReferencePalmWidthRatio: smallHandRatios.length
-      ? Math.min(...smallHandRatios)
-      : null,
+    smallestReferencePalmWidthRatio: smallHandRatios.length ? Math.min(...smallHandRatios) : null,
     elapsedMs: run.frames.at(-1).timestampMs - run.frames[0].timestampMs,
     throughputFps:
       run.frames.length > 1
@@ -384,16 +477,29 @@ export function analyzeEvidence(run) {
       run.frames.map((f) => f.fullFrameMs),
       0.95,
     ),
+    boxInferenceP95Ms: percentile(
+      run.frames.filter((f) => finite(f.boxInferenceMs)).map((f) => f.boxInferenceMs),
+      0.95,
+    ),
     cropInclusiveP95Ms: percentile(
       run.frames.map((f) => f.detectorMs),
       0.95,
     ),
-    cropPassFrames: run.frames.filter((f) => f.cropPasses > 0).length,
+    boxProposalCount: run.frames.reduce((sum, f) => sum + (f.boxProposals || 0), 0),
+    boxProposalFrames: run.frames.filter((f) => f.boxProposals > 0).length,
+    personBoxCount: run.frames.reduce((sum, f) => sum + (f.personBoxCount || 0), 0),
+    personBoxFrames: run.frames.filter((f) => f.personBoxCount > 0).length,
+    cropPassFrames: isVanilla ? 0 : run.frames.filter((f) => f.cropPasses > 0).length,
+    capabilityComparison: capability,
     results,
     limitations: [
       'One recording is descriptive evidence, not proof that an SOP is resolved for all users or conditions.',
       'Smoothing, crop refinement and holding are prototype controls; they are not the paper’s proposed SOP interventions. Weighted coordinate loss, stride-4 P2, and occlusion-training changes are not implemented.',
-      'Small-hand ROI refinement requires an initial full-frame hand detection; it cannot recover a hand missed in that pass and is not the YOLO P2 path.',
+      ...(!isVanilla
+        ? [
+            'Small-hand ROI refinement requires an initial full-frame hand detection; it cannot recover a hand missed in that pass and is not the YOLO P2 path.',
+          ]
+        : []),
       'YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
       ...(isMediaPipe
         ? [
@@ -401,12 +507,30 @@ export function analyzeEvidence(run) {
             'MediaPipe VIDEO mode uses temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
           ]
         : []),
+      ...(isVanilla
+        ? [
+            'The generic COCO-pretrained YOLOv26 detector returns whole-person boxes, not hand/fingertip landmarks. Hand-keypoint PCK is not applicable because this model has no keypoint head; person boxes are reported separately and are not hand detections.',
+          ]
+        : []),
       'References are manually placed with predictions hidden. Independence and exclusion from training are reviewer declarations, not automatically verified.',
       'Only manually marked visible points are scored. Hidden finger locations are unknown; held estimates are never counted as new detections.',
       'PCK uses 5% of the maximum distance between marked palm anchors. Missing visible points count as failures. Mean error excludes misses.',
       'Small-hand subset: marked palm-anchor span at most 12.5% of frame width. Confirm the operational definition before formal tests.',
       'Static step is a movement proxy only after the reviewer confirms stationary hands; it is not localization accuracy.',
-      'Full-frame and crop-inclusive timings are measured in order on the same image; crop runs have extra computational cost. End-to-end response delay, identity switches and command correctness need additional tests.',
+      ...(isVanilla
+        ? [
+            'This box-only provider performs no hand-crop inference. End-to-end response delay and downstream command correctness need separate tests.',
+          ]
+        : [
+            'Full-frame and crop-inclusive timings are measured in order on the same image; crop runs have extra computational cost. End-to-end response delay, identity switches and command correctness need additional tests.',
+          ]),
+      ...(String(run.metadata.detector?.backend || '')
+        .toLowerCase()
+        .includes('hand-box-assisted')
+        ? [
+            'YOLO box proposals and box-inference timings are recorded only for sampled SOP 2 frames. A proposal is not proof of correct localization; crop passes are not successful landmark detections.',
+          ]
+        : []),
       'Output availability uses the declared two-hand task, not reference recall. Longest missing span is bounded by captured sample timestamps.',
     ],
   };
@@ -414,13 +538,27 @@ export function analyzeEvidence(run) {
 
 export function evidenceRows(report) {
   return Object.keys(METHODS).map((method) => {
-    const r = report.results[method];
+    const r = report.results[method],
+      capability = report.capabilityComparison;
     return {
       trialId: report.metadata.trialId,
       participantId: report.metadata.participantId,
       scenario: report.metadata.scenario,
       backend: report.metadata.detector?.backend || 'unknown',
       checkpointSha256: report.metadata.detector?.modelSha256 || '',
+      capabilityControlBackend: capability?.controlModel.backend || '',
+      capabilityControlCheckpointSha256: capability?.controlModel.modelSha256 || '',
+      pairedSourcePhotos: capability?.pairedSourcePhotos || 0,
+      controlPersonBoxes: capability?.controlPersonBoxCount || 0,
+      controlPersonBoxFrames: capability?.controlPersonBoxFrames || 0,
+      controlHandKeypointPCK: capability?.controlHandKeypointPCK ?? null,
+      targetHandInstanceRecall: capability?.targetHandInstanceRecall ?? null,
+      targetHandPCK: capability?.targetHandPCK ?? null,
+      targetSmallHandFingertipPCK: capability?.targetSmallHandFingertipPCK ?? null,
+      boxProposals: report.boxProposalCount,
+      boxProposalFrames: report.boxProposalFrames,
+      personBoxes: report.personBoxCount,
+      personBoxFrames: report.personBoxFrames,
       method,
       frames: report.recordedFrames,
       reviewedFrames: report.reviewedFrames,

@@ -22,6 +22,7 @@ let run = null,
   checks = [],
   photos = [],
   photoIndex = 0,
+  capabilityComparisonBusy = false,
   drawGeneration = 0,
   loadedPhoto = null;
 const history = new Map(),
@@ -79,25 +80,112 @@ function resultState(id, text, measured = false) {
   $(id).textContent = text;
   $(id).dataset.kind = measured ? 'measured' : 'pending';
 }
+function supportsCapabilityComparison() {
+  return (
+    run?.metadata.detector?.backend === 'Ultralytics hand checkpoint' &&
+    run.metadata.detector?.keypoints === 21
+  );
+}
+function renderCapabilityComparison() {
+  const section = $('capabilityControl'),
+    button = $('runCapabilityControl'),
+    baseline = run?.metadata.modelComparison,
+    comparison = report?.capabilityComparison;
+  section.hidden = !supportsCapabilityComparison();
+  if (section.hidden) return;
+  button.disabled = capabilityComparisonBusy || !photos.length;
+  button.textContent = baseline
+    ? 'Re-run generic pretrained YOLOv26 control on these photos'
+    : 'Run generic pretrained YOLOv26 control on these photos';
+  $('capabilityResults').replaceChildren();
+  if (!baseline) {
+    $('capabilityControlStatus').textContent = photos.length
+      ? 'Not run yet. This saved check currently compares processing features on the hand checkpoint only.'
+      : 'No saved source photos are available to pair.';
+    return;
+  }
+  $('capabilityControlStatus').textContent =
+    `Paired control complete: ${baseline.pairedSourcePhotos} saved photo(s) processed with ${baseline.controlModel.checkpoint}.`;
+  if (!comparison) return;
+  const control = comparison.controlModel;
+  $('capabilityResults').append(
+    element(
+      'p',
+      `CONTROL: ${control.checkpoint} returned ${comparison.controlPersonBoxCount} whole-person box(es) on ${comparison.controlPersonBoxFrames} photo(s). It has no hand-keypoint head, so hand PCK is not applicable.`,
+    ),
+    element(
+      'p',
+      `HAND MODEL: ${comparison.targetHandInstances} hand prediction(s) on ${comparison.targetHandOutputFrames}/${comparison.pairedSourcePhotos} paired photos; ${comparison.targetHandPCK == null ? 'overall PCK not measured' : 'overall hand PCK ' + percentage(comparison.targetHandPCK)}; small-hand fingertip PCK ${percentage(comparison.targetSmallHandFingertipPCK)}.`,
+    ),
+    element(
+      'p',
+      comparison.targetHandInstanceRecall == null
+        ? 'Reference-hand matching is not measured until paired photos are reviewed.'
+        : `On reviewed paired photos, the hand model matched ${comparison.matchedReferenceHands}/${comparison.reviewedReferenceHands} annotated hand instance(s) (${percentage(comparison.targetHandInstanceRecall)}). This is a capability/recall measure, not a PCK delta against the box-only control.`,
+    ),
+    element(
+      'p',
+      'Purpose: add 21-point palm/fingertip output for hand localization. The control provides person boxes only; the hand model’s accuracy is scored separately.',
+    ),
+  );
+}
 function renderResults() {
   if (!run) return;
   report = analyzeEvidence(run);
   const r = report.results,
     reviewCount = report.reviewedFrames,
     source = String(run.metadata.detector?.backend || 'Unknown backend');
-  const demo = source.toLowerCase().includes('mediapipe');
-  const displaySource = demo ? 'Trained YOLOv26 Model · MediaPipe temporary preview' : 'Trained YOLOv26 Model · ' + source;
-  const cropMethod = demo ? 'MediaPipe ROI upscaling proxy (not P2)' : 'crop refinement only';
+  const hybrid = source.toLowerCase().includes('hand-box-assisted'),
+    vanilla = source.toLowerCase().includes('vanilla yolov26'),
+    demo = !hybrid && source.toLowerCase().includes('mediapipe'),
+    baselineLabel = vanilla
+      ? 'Generic pretrained YOLOv26 person boxes (no hand keypoints)'
+      : hybrid
+        ? 'Full-frame MediaPipe baseline'
+        : demo
+          ? 'Raw full-frame MediaPipe preview'
+          : /pose/i.test(String(run.metadata.detector?.architectureConfig || ''))
+            ? 'Hand model · raw full-frame YOLOv26-Pose'
+            : 'Raw full-frame ' + source,
+    displaySource = vanilla
+      ? 'Generic pretrained YOLOv26 · whole-person boxes only'
+      : hybrid
+        ? 'Hybrid · YOLOv26 hand boxes + MediaPipe landmarks'
+        : demo
+          ? 'Trained YOLOv26 Model · MediaPipe temporary preview'
+          : '21-point hand model · ' + source,
+    cropMethod = vanilla
+      ? 'No hand-keypoint output'
+      : hybrid
+        ? 'YOLOv26 hand-box-assisted MediaPipe crops (not P2)'
+        : demo
+          ? 'MediaPipe ROI upscaling proxy (not P2)'
+          : 'crop refinement only';
   $('modelBadge').textContent = displaySource;
-  $('modelBadge').dataset.kind = demo ? 'demo' : 'pending';
+  $('modelBadge').dataset.kind = vanilla
+    ? 'vanilla'
+    : hybrid
+      ? 'hybrid'
+      : demo
+        ? 'demo'
+        : 'pending';
   $('frameFact').textContent = String(report.recordedFrames);
   $('photoFact').textContent = String(report.referencePhotos);
   $('reviewFact').textContent = String(reviewCount);
   $('reviewProgress').textContent = `${reviewCount} / ${report.referencePhotos} photos reviewed`;
   $('modelFact').textContent =
+    (vanilla ? 'Control output: ' : 'Within-provider reference: ') +
+    baselineLabel +
+    ' · Runtime: ' +
     displaySource +
     (run.metadata.detector?.checkpoint ? ' · ' + run.metadata.detector.checkpoint : '') +
+    (run.metadata.detector?.architectureConfig
+      ? ' · ' + run.metadata.detector.architectureConfig
+      : '') +
     (run.metadata.detector?.modelSha256 ? ' · SHA-256 ' + run.metadata.detector.modelSha256 : '');
+  if (vanilla)
+    $('modelFact').textContent +=
+      ` · ${report.personBoxCount} person box(es) on ${report.personBoxFrames} frame(s); no hand keypoints`;
   for (const id of ['precisionResults', 'smallResults', 'continuityResults'])
     $(id).replaceChildren();
   resultState(
@@ -109,14 +197,14 @@ function renderResults() {
   );
   pair(
     $('precisionResults'),
-    'Palm PCK · baseline vs prototype smoothing',
+    `Palm PCK · ${baselineLabel} vs prototype smoothing`,
     r.raw.accuracy.palm.detectedPCK,
     r.smoothing.accuracy.palm.detectedPCK,
     { counts: r.raw.accuracy.palm.visibleReferencePoints + ' visible points' },
   );
   pair(
     $('precisionResults'),
-    'Finger PCK · baseline vs prototype smoothing',
+    `Finger PCK · ${baselineLabel} vs prototype smoothing`,
     r.raw.accuracy.finger.detectedPCK,
     r.smoothing.accuracy.finger.detectedPCK,
     { counts: r.raw.accuracy.finger.visibleReferencePoints + ' visible points' },
@@ -124,13 +212,15 @@ function renderResults() {
   $('precisionResults').append(
     element(
       'p',
-      'Result: ' +
-        enhancementFinding(
-          'smoothing detected PCK',
-          r.raw.accuracy.all.detectedPCK,
-          r.smoothing.accuracy.all.detectedPCK,
-          `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
-        ),
+      vanilla
+        ? 'No hand-keypoint output from this model. Reviewed visible hand points without landmarks count as misses.'
+        : 'Result: ' +
+            enhancementFinding(
+              'smoothing detected PCK',
+              r.raw.accuracy.all.detectedPCK,
+              r.smoothing.accuracy.all.detectedPCK,
+              `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+            ),
       'resultInterpretation',
     ),
   );
@@ -152,7 +242,7 @@ function renderResults() {
   if (run.metadata.scenario === 'stationary')
     pair(
       $('precisionResults'),
-      'Static point motion · baseline vs prototype smoothing',
+      `Static point motion · ${baselineLabel} vs prototype smoothing`,
       r.raw.staticMeanStepPx,
       r.smoothing.staticMeanStepPx,
       {
@@ -165,7 +255,11 @@ function renderResults() {
     );
   else
     $('precisionResults').append(
-      element('p', 'Use the palm/finger localization scenario to measure static point motion.', 'pairFoot'),
+      element(
+        'p',
+        'Use the palm/finger localization scenario to measure static point motion.',
+        'pairFoot',
+      ),
     );
   resultState(
     'smallState',
@@ -176,7 +270,7 @@ function renderResults() {
   );
   pair(
     $('smallResults'),
-    'Small-hand fingertip PCK · full-frame vs ' + cropMethod,
+    'Small-hand fingertip PCK · ' + baselineLabel + ' vs ' + cropMethod,
     r.raw.accuracy.smallTips.detectedPCK,
     r.crop.accuracy.smallTips.detectedPCK,
     { counts: r.raw.accuracy.smallTips.visibleReferencePoints + ' visible small-hand tips' },
@@ -184,20 +278,26 @@ function renderResults() {
   $('smallResults').append(
     element(
       'p',
-      'Result: ' +
-        enhancementFinding(
-          'crop refinement small-hand fingertip PCK',
-          r.raw.accuracy.smallTips.detectedPCK,
-          r.crop.accuracy.smallTips.detectedPCK,
-          `${r.raw.accuracy.smallTips.visibleReferencePoints} reviewed small-hand fingertip points`,
-        ),
+      vanilla
+        ? 'Not applicable: this box-only detector has no fingertip landmarks for crop refinement.'
+        : 'Result: ' +
+            enhancementFinding(
+              'crop refinement small-hand fingertip PCK',
+              r.raw.accuracy.smallTips.detectedPCK,
+              r.crop.accuracy.smallTips.detectedPCK,
+              `${r.raw.accuracy.smallTips.visibleReferencePoints} reviewed small-hand fingertip points`,
+            ),
       'resultInterpretation',
     ),
   );
   $('smallResults').append(
     element(
       'p',
-      `${report.cropPassFrames} / ${report.recordedFrames} frames attempted an extra crop. Full-frame p95: ${number(report.fullFrameP95Ms, ' ms')}; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`,
+      `${vanilla ? 'No hand crops run for this box-only provider. ' : `${report.cropPassFrames} / ${report.recordedFrames} frames attempted an extra crop. `}${
+        report.metadata.detector?.backend?.toLowerCase().includes('hand-box-assisted')
+          ? `${report.boxProposalCount} YOLO box proposal(s) across ${report.boxProposalFrames} frame(s); sampled SOP2 frames only. YOLO box inference p95: ${number(report.boxInferenceP95Ms, ' ms')}. `
+          : ''
+      }${vanilla ? 'Pretrained YOLOv26 detection' : demo || hybrid ? 'Full-frame MediaPipe' : 'Full-frame YOLOv26-Pose'} p95: ${number(report.fullFrameP95Ms, ' ms')}${vanilla ? '.' : `; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`}`,
       'pairFoot',
     ),
   );
@@ -209,14 +309,14 @@ function renderResults() {
   );
   pair(
     $('continuityResults'),
-    'Output availability · baseline vs prototype holding',
+    `Output availability · ${baselineLabel} vs prototype holding`,
     r.raw.outputAvailability,
     r.continuity.outputAvailability,
     { counts: 'declared two-hand task; this is not accuracy' },
   );
   pair(
     $('continuityResults'),
-    'Visible-point output PCK · baseline vs prototype holding',
+    `Visible-point output PCK · ${baselineLabel} vs prototype holding`,
     r.raw.accuracy.all.outputPCK,
     r.continuity.accuracy.all.outputPCK,
     { counts: r.raw.accuracy.all.visibleReferencePoints + ' marked visible points' },
@@ -224,24 +324,28 @@ function renderResults() {
   $('continuityResults').append(
     element(
       'p',
-      'Result: ' +
-        enhancementFinding(
-          'holding output availability',
-          r.raw.outputAvailability,
-          r.continuity.outputAvailability,
-          'declared two-hand task',
-        ),
+      vanilla
+        ? 'No hand landmarks were available to hold; person-box detections are not hand-coordinate output.'
+        : 'Result: ' +
+            enhancementFinding(
+              'holding output availability',
+              r.raw.outputAvailability,
+              r.continuity.outputAvailability,
+              'declared two-hand task',
+            ),
       'resultInterpretation',
     ),
     element(
       'p',
-      'Result: ' +
-        enhancementFinding(
-          'holding visible-point output PCK',
-          r.raw.accuracy.all.outputPCK,
-          r.continuity.accuracy.all.outputPCK,
-          `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
-        ),
+      vanilla
+        ? 'Holding cannot improve hand PCK for this detector because it produces no hand landmarks.'
+        : 'Result: ' +
+            enhancementFinding(
+              'holding visible-point output PCK',
+              r.raw.accuracy.all.outputPCK,
+              r.continuity.accuracy.all.outputPCK,
+              `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+            ),
       'resultInterpretation',
     ),
   );
@@ -274,6 +378,7 @@ function renderResults() {
   $('referenceSummary').textContent =
     `Accuracy denominator: ${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points in ${reviewCount} reviewed photos. Extra predicted hands on reviewed photos (baseline / combined): ${r.raw.extraPredictedHandsOnReviewedFrames} / ${r.combined.extraPredictedHandsOnReviewedFrames}. Reference independence declared: ${report.reviewDeclaration ? 'yes' : 'not yet'}. No automatic SOP pass/fail verdict.`;
   $('metricLimits').replaceChildren(...report.limitations.map((text) => element('li', text)));
+  renderCapabilityComparison();
   evidenceWorkspace?.update(run, report);
 }
 function photoReference() {
@@ -509,6 +614,102 @@ async function persistRun() {
   const index = checks.findIndex((check) => check.id === run.id);
   if (index >= 0) checks[index] = structuredClone(run);
 }
+$('runCapabilityControl').onclick = async () => {
+  if (!run || capabilityComparisonBusy || !supportsCapabilityComparison()) return;
+  const sourcePhotos = run.frames.filter((frame) => frame.image);
+  if (!sourcePhotos.length) {
+    $('capabilityControlStatus').textContent = 'No saved source photos are available to pair.';
+    return;
+  }
+  capabilityComparisonBusy = true;
+  renderCapabilityComparison();
+  $('capabilityControlStatus').textContent = 'Checking the local pretrained YOLOv26 control…';
+  try {
+    const statusResponse = await fetch('http://127.0.0.1:8000/status', {
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!statusResponse.ok) throw Error('Could not check the local YOLOv26 helper.');
+    const helperStatus = await statusResponse.json();
+    if (!helperStatus.vanillaReady || !helperStatus.vanillaModel)
+      throw Error(
+        helperStatus.vanillaError ||
+          'The pretrained YOLOv26 control is not loaded. Restart the helper and retry.',
+      );
+    if (
+      helperStatus.vanillaModel.backend !== 'Vanilla YOLOv26' ||
+      helperStatus.vanillaModel.keypoints !== 0 ||
+      helperStatus.vanillaModel.task !== 'detect' ||
+      typeof helperStatus.vanillaModel.modelSha256 !== 'string'
+    )
+      throw Error('The local control is not the expected person-box-only YOLOv26 detector.');
+    const outputs = [];
+    for (let index = 0; index < sourcePhotos.length; index++) {
+      $('capabilityControlStatus').textContent =
+        `Comparing the same saved photos: ${index + 1}/${sourcePhotos.length}…`;
+      const photoResponse = await fetch(sourcePhotos[index].image);
+      if (!photoResponse.ok) throw Error('Could not read a saved source photo.');
+      const photo = await photoResponse.blob(),
+        response = await fetch('http://127.0.0.1:8000/infer-vanilla', {
+          method: 'POST',
+          headers: { 'Content-Type': 'image/jpeg' },
+          body: photo,
+          signal: AbortSignal.timeout(30000),
+        });
+      if (!response.ok)
+        throw Error(
+          'Control inference failed on photo ' + (index + 1) + ': ' + (await response.text()),
+        );
+      const result = await response.json();
+      if (
+        result.backend !== helperStatus.vanillaModel.backend ||
+        !Array.isArray(result.personBoxes) ||
+        !Number.isFinite(result.fullFrameMs) ||
+        result.fullFrameMs < 0
+      )
+        throw Error(
+          'The control returned an invalid person-box result on photo ' + (index + 1) + '.',
+        );
+      outputs.push({
+        frameId: sourcePhotos[index].frameId,
+        personBoxCount: result.personBoxes.length,
+        inferenceMs: result.fullFrameMs,
+        modelSha256: helperStatus.vanillaModel.modelSha256,
+      });
+    }
+    const oldComparison = run.metadata.modelComparison,
+      oldFrameResults = sourcePhotos.map((frame) => frame.modelControl);
+    for (let index = 0; index < outputs.length; index++)
+      sourcePhotos[index].modelControl = outputs[index];
+    run.metadata.modelComparison = {
+      status: 'complete',
+      controlModel: structuredClone(helperStatus.vanillaModel),
+      pairedSourcePhotos: outputs.length,
+      method:
+        'The exact saved source JPEGs were evaluated by both the hand checkpoint and the person-box-only control.',
+      completedAt: new Date().toISOString(),
+    };
+    try {
+      await persistRun();
+    } catch (error) {
+      run.metadata.modelComparison = oldComparison;
+      sourcePhotos.forEach((frame, index) => {
+        if (oldFrameResults[index]) frame.modelControl = oldFrameResults[index];
+        else delete frame.modelControl;
+      });
+      throw error;
+    }
+    renderResults();
+    updatePhotoChoices();
+    $('capabilityControlStatus').textContent =
+      `Paired comparison saved: ${outputs.length}/${sourcePhotos.length} exact source photos. The control has no hand-keypoint head; its hand PCK is not applicable.`;
+  } catch (error) {
+    $('capabilityControlStatus').textContent =
+      'Control comparison failed; no new paired results were saved: ' + error.message;
+  } finally {
+    capabilityComparisonBusy = false;
+    renderCapabilityComparison();
+  }
+};
 $('saveReference').onclick = async () => {
   const ref = photoReference();
   if (!ref || !referenceReady(ref) || !$('independentReference').checked) return;

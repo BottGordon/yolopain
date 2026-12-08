@@ -1,6 +1,6 @@
 # SOP evidence workflow
 
-The target system is the Trained YOLOv26 Model. MediaPipe temporarily provides landmarks for the playable frontend preview; those outputs and measurements are not YOLOv26 results. This evidence screen records prototype downstream-processing comparisons only. The stride-4 P2 architecture exists as a research configuration, but has not been trained or evaluated. The weighted coordinate loss and occlusion-training package are also not implemented. No trained P2 checkpoint or participant results are supplied.
+The hand-capability target is a connected 21-keypoint YOLOv26-Pose hand checkpoint. The generic COCO-pretrained control (`yolo26n.pt`) returns person boxes and has no hand-keypoint head; it is pretrained, not an untrained/random-weight model and not a pose checkpoint. Reports compare its person-box output with the hand model's landmark output on the same saved photos, but control hand PCK is not applicable. MediaPipe is an optional temporary preview provider, and an optional hybrid route uses YOLO hand boxes with MediaPipe landmarks; reports identify those routes separately. This evidence screen also compares prototype downstream-processing variants. The stride-4 P2 architecture exists as a research configuration, but has not been trained or evaluated. The weighted coordinate loss and occlusion-training package are also not implemented. No trained P2 checkpoint or participant results are supplied.
 
 ## Use the screen
 
@@ -9,35 +9,47 @@ The target system is the Trained YOLOv26 Model. MediaPipe temporarily provides l
 3. When the check saves, **Results** opens on the same page at **1 · Mark photos**. No popup or separate window is needed.
 4. Mark landmarks from the source photos while predictions are hidden. The small example hand highlights the requested landmark. The quick sequence is wrist, index knuckle, middle knuckle, index tip and middle tip on Hand A, then Hand B. Declare the number of hands actually present. Mark hidden points as not visible rather than guessing. Other landmarks are optional.
 5. Confirm independent marking and keep these evaluation images out of training. **Save photo & continue** saves and advances to the next unreviewed photo. Editing a reviewed photo invalidates its accuracy contribution until it is saved again.
-6. Open **2 · Compare results** to see baseline and enhanced overlays on the same source photograph. Play steps through the saved matched photos at their original sample intervals; it is not a continuous video. Slow the playback, move the timeline, zoom and select one feature at a time. Predictions remain hidden for photos that have not been reviewed. The selected SOP’s card appears first; **Show all SOP comparisons** reveals the other comparisons when needed.
-7. Download **PDF report** for a readable report or **Defense pack** for that PDF, results CSV, report JSON, and the recording with source photos and reference marks. Exact measurements and individual JSON/CSV downloads are inside **All measurements & export files**. **Methods, model & limits** contains the detailed definitions and model identity.
+6. Open **2 · Compare results**. First run **Run generic pretrained YOLOv26 control on these photos**. This performs control inference on the exact saved JPEGs already used by the hand model; it does not start another live capture. The control returns person boxes only, so its hand PCK is **not applicable**. Then inspect the raw hand-model and processing-variant overlays. Play through the saved photos at their original sample intervals; it is not a continuous video. Predictions remain hidden for photos that have not been reviewed.
+7. Download **PDF report** for a readable report or **Defense pack** for that PDF, results CSV, report JSON, and the recording with source photos and reference marks. The report states the paired-photo count, person-box output, hand-model output, and hand-model reference-hand recall separately. It does not claim a PCK delta against a model that cannot output hand landmarks. Exact measurements and individual JSON/CSV downloads are inside **All measurements & export files**. **Methods, model & limits** contains the detailed definitions and model identity.
 8. Choose **Saved tests** to search by participant/test name, filter by SOP, open a recording or repeat its scenario. This screen also imports check JSON from another computer. Saved checks and marks survive reloads at the same browser address. Export before clearing site data.
 
 The original source photo is unmirrored so normalized reference coordinates align directly with detector outputs. The game's live control guide still uses the mirrored preview. Automatic gameplay training capture is suspended while an evidence check is active; verify that recordings used for evaluation are also excluded from any other training sources.
+
+## Pretrained YOLOv26 person-box baseline
+
+The paired control workflow runs the generic COCO-pretrained detector (`yolo26n.pt`) on each saved JPEG from the connected 21-keypoint hand-model check. It reports whole-person box count and control inference timing separately. The control has no hand/fingertip keypoint head, so hand-keypoint PCK is **not applicable**, not a zero-vs-positive accuracy comparison. Do not call this an untrained model; it has COCO pretrained weights.
+
+The hand model's output is scored against manually marked visible points using PCK, and its matched reference-hand recall is reported separately. Both use the same saved photos as the control, so capture conditions are paired. The raw hand-model output versus smoothing/crop/holding variants remains a within-hand-model processing comparison; those processing results are not the hand-capability comparison and do not establish the proposed training changes.
+
+## Optional YOLO-box-assisted MediaPipe route
+
+In **Training**, connect a compatible 21-landmark hand-pose checkpoint and choose **Use hand boxes + MediaPipe**. YOLOv26's predicted hand boxes propose crops; MediaPipe supplies both the full-frame baseline landmarks and the crop-refined landmarks. YOLO inference runs only for sampled source photos during the **Small visible fingertips (SOP 2)** check; live controls and other evidence scenarios use MediaPipe without YOLO requests. Hybrid evidence therefore contains sampled paired frames, not every camera frame. The camera header, saved metadata and reports identify this as a hybrid route.
+
+This route does not use YOLO fingertip landmarks, does not repair temporal tracking, and does not implement the P2 feature path. A hand box must first be detected, so missed boxes remain missed. Reports separate YOLO box proposals, attempted crops, crop-inclusive inference time, YOLO box inference time, and full-frame MediaPipe time. A box proposal is not proof of correct localization; a crop attempt is not proof of successful landmarks. Inspect actual throughput and pipeline timing on the test device. Use the plain MediaPipe route as a separate baseline if comparing the effect of YOLO box proposals.
 
 ## Matched conditions
 
 Each recorded frame contains full-frame predictions, crop-refined predictions, timestamps and detector timings. Five prototype processing conditions replay identical recorded frames:
 
-| Condition    | Smoothing | Crop output | Holding |
-| ------------ | --------- | ----------- | ------- |
-| Raw baseline | Off       | Off         | Off     |
-| Prototype smoothing only | On | Off | Off |
-| Prototype crop only | Off | On | Off |
-| Prototype holding only | Off | Off | On |
-| Combined     | On        | On          | On      |
+| Condition                    | Smoothing | Crop output | Holding |
+| ---------------------------- | --------- | ----------- | ------- |
+| Raw selected-provider output | Off       | Off         | Off     |
+| Prototype smoothing only     | On        | Off         | Off     |
+| Prototype crop only          | Off       | On          | Off     |
+| Prototype holding only       | Off       | Off         | On      |
+| Combined                     | On        | On          | On      |
 
 Constants are 70 ms palm and 40 ms finger filter time constants, confidence 0.5 and holding no longer than 300 ms from the last observation. Extra crop computation is requested during the check regardless of the live-control crop switch. It is applied to live control output only if that switch is on. Cyan crop boxes and attempted-pass counts indicate activity, not successful localization. An extra crop requires an initial hand proposal.
 
-The record is limited to 600 coordinate frames and 12 matched source photos, sampled no faster than once per 800 ms. It is a small descriptive check. Photo encoding and the extra crop increase capture workload. This is not a normal-load graphics benchmark or end-to-end motion response test.
+The record is limited to 600 coordinate frames and 12 matched source photos, sampled no faster than once per 800 ms. Hybrid SOP 2 stores only those sampled YOLO-assisted frames; its count may be lower when CPU inference is slow. It is a small descriptive check. Photo encoding and the extra crop increase capture workload. This is not a normal-load graphics benchmark or end-to-end motion response test.
 
 ## Relation to the paper SOPs
 
-| Paper problem | Proposed YOLOv26 change | What this screen can currently report |
-|---|---|---|
-| SOP 1: palm/finger localization | Differentiable coordinate loss with separate palm and fingertip weights | Prototype smoothing comparison only; not trained weighted loss performance. |
-| SOP 2: small visible fingertips | Stride-4 P2 feature path | P2 architecture is configured but untrained; prototype crop comparison is not P2 performance. |
-| SOP 3: occlusion/self-occlusion | Synthetic occlusion training, reliable occluded-point supervision and 2D bone-vector supervision | Prototype short holding comparison only; hidden points are not inferred. |
+| Paper problem                   | Proposed YOLOv26 change                                                                          | What this screen can currently report                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| SOP 1: palm/finger localization | Differentiable coordinate loss with separate palm and fingertip weights                          | Prototype smoothing comparison only; not trained weighted loss performance.                                                    |
+| SOP 2: small visible fingertips | Stride-4 P2 feature path                                                                         | MediaPipe crop proxy or optional YOLO-box-assisted MediaPipe comparison; neither is P2 performance or YOLO fingertip accuracy. |
+| SOP 3: occlusion/self-occlusion | Synthetic occlusion training, reliable occluded-point supervision and 2D bone-vector supervision | Prototype short holding comparison only; hidden points are not inferred.                                                       |
 
 ## Measurements
 
@@ -57,7 +69,7 @@ Availability divides output point counts by 42 points per frame for the declared
 
 The report shows measured values, including worse or inconclusive results. It does not use arbitrary success thresholds to label an SOP resolved. Register success criteria before the final comparison, repeat across participants and sessions, use held-out manually checked data and report tradeoffs. Adjacent frames are not independent participants. Sparse photo review does not establish hidden-finger motion, command correctness, identity-switch rate or generalization.
 
-MediaPipe recordings remain separately labeled temporary previews. A Trained YOLOv26 Model result needs the actual compatible hand checkpoint, its hash, verified model provenance and matched tests with that checkpoint. This software compares prototype coordinate-processing features. The P2 configuration still requires training and controlled evaluation; the weighted loss and occlusion-training proposal require implementation, training and controlled evaluation. Claims of eliminating all localization, scale or occlusion errors are not supported by this prototype.
+MediaPipe recordings remain separately labeled temporary previews. A trained YOLOv26 hand-model result needs the actual compatible hand checkpoint, its hash, verified model provenance and reference-reviewed photos. The paired capability comparison shows the added output type and separately scores the hand model; it does not quantify a PCK improvement over the box-only control. This software also compares prototype coordinate-processing features. The P2 configuration still requires training and controlled evaluation; the weighted loss and occlusion-training proposal require implementation, training and controlled evaluation. Claims of eliminating all localization, scale or occlusion errors are not supported by this prototype.
 
 ## Storage and exports
 

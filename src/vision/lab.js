@@ -116,35 +116,76 @@ const config = () => ({
   fingerTauMs: 40,
   confidence: 0.5,
 });
+const mediaPipeMetadata = () => ({
+  backend: 'MediaPipe temporary demo provider',
+  targetModel: 'Trained YOLOv26 Model',
+  checkpoint: 'MediaPipe Hand Landmarker asset (temporary preview)',
+  packageVersion: '1.1.1',
+  modelSha256: 'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1',
+});
+const hybridSop2Active = () =>
+  $('backend').value === 'hybrid' && evidence.active && evidence.run?.metadata.scenario === 'small';
+const liveDetectorMetadata = () =>
+  $('backend').value === 'hybrid' && !hybridSop2Active() ? mediaPipeMetadata() : detectorMetadata;
 function updateSopIndicators(out, result) {
   const c = config(),
     crops = result?.crops?.length || 0,
-    cropActive = c.roi || evidence.active;
-  $('sop1State').textContent = running ? (c.smoothing ? 'ON' : 'OFF') : 'Camera off';
-  $('sop2State').textContent = cropActive
-    ? running
-      ? `ON - ${crops} crop passes`
-      : 'ON - camera off'
-    : 'OFF for live controls';
-  $('sop2Detail').textContent = evidence.active
-    ? `Paired full-frame and 640x640 crop-refined outputs: ${crops} pass(es) on this frame. This is not YOLO P2.`
-    : c.roi
-      ? 'Upscaled crops refine already-detected small hands. This adds inference time and is not YOLO P2.'
-      : 'Enable the optional small-hand ROI upscaling proxy for live controls.';
+    hybridSelected = $('backend').value === 'hybrid',
+    vanillaSelected = $('backend').value === 'vanilla',
+    hybrid = hybridSop2Active(),
+    hybridFrame = result?.backend === 'YOLOv26 hand-box-assisted MediaPipe',
+    proposals = result?.assistedBoxes?.length ?? 0,
+    cropActive = !vanillaSelected && (c.roi || evidence.active || hybridSelected);
+  $('sop1State').textContent = !running
+    ? 'Camera off'
+    : vanillaSelected
+      ? 'No hand landmarks'
+      : c.smoothing
+        ? 'ON'
+        : 'OFF';
+  $('sop2State').textContent = vanillaSelected
+    ? 'N/A · person boxes only'
+    : cropActive
+      ? running
+        ? hybridSelected && !hybridFrame
+          ? 'READY · runs on sampled SOP2 photos'
+          : `ON - ${crops} ${hybridFrame ? 'YOLO-assisted ' : ''}crop passes`
+        : 'ON - camera off'
+      : 'OFF for live controls';
+  $('sop2Detail').textContent = vanillaSelected
+    ? 'The pretrained detector returns whole-person boxes, not hand or fingertip landmarks. Its hand PCK is scored as missed visible points; person boxes are reported separately.'
+    : hybridSelected && !hybridFrame
+      ? hybrid
+        ? 'This frame uses MediaPipe only. YOLO runs on sampled Small visible fingertips test photos; live controls otherwise avoid detector lag.'
+        : 'YOLO runs only on sampled Small visible fingertips test photos. Live controls and other evidence scenarios use MediaPipe.'
+      : hybridFrame
+        ? `YOLOv26 hand boxes guide MediaPipe crops; full-frame MediaPipe is the paired baseline. ${proposals} YOLO box proposal(s), ${crops} crop pass(es). Not YOLO fingertip tracking or P2.`
+        : evidence.active
+          ? `Paired full-frame and 640x640 crop-refined outputs: ${crops} pass(es) on this frame. This is not YOLO P2.`
+          : c.roi
+            ? 'Upscaled crops refine already-detected small hands. This adds inference time and is not YOLO P2.'
+            : 'Enable the optional small-hand ROI upscaling proxy for live controls.';
   $('sop3State').textContent = !running
     ? 'Camera off'
-    : !c.continuity
-      ? 'OFF'
-      : out?.heldPoints
-        ? `${out.heldPoints} HELD`
-        : 'ON - 0 held';
+    : vanillaSelected
+      ? 'No hand landmarks to hold'
+      : !c.continuity
+        ? 'OFF'
+        : out?.heldPoints
+          ? `${out.heldPoints} HELD`
+          : 'ON - 0 held';
   $('sop3State').dataset.held = String(!!out?.heldPoints);
-  $('evidenceBackend').textContent =
-    $('backend').value === 'mediapipe'
-      ? 'Target: YOLOv26-Pose · Preview provider: MediaPipe temporary (not YOLOv26 results).'
-      : running
-        ? `Target: YOLOv26-Pose · Runtime provider: ${detectorMetadata.backend || 'connected checkpoint'}`
-        : 'Target: YOLOv26-Pose · Runtime provider: checkpoint not started.';
+  $('evidenceBackend').textContent = vanillaSelected
+    ? 'Generic COCO-pretrained YOLOv26 person-box control · no hand/fingertip keypoints.'
+    : hybrid
+      ? 'YOLOv26 hand-box-assisted MediaPipe landmarks (hybrid; not YOLO fingertip tracking or P2).'
+      : hybridSelected
+        ? 'Hybrid ready for SOP2; live controls use MediaPipe.'
+        : $('backend').value === 'mediapipe'
+          ? 'Target: YOLOv26-Pose · Preview provider: MediaPipe temporary (not YOLOv26 results).'
+          : running
+            ? `Target: YOLOv26-Pose · Runtime provider: ${detectorMetadata.backend || 'connected checkpoint'}`
+            : 'Target: YOLOv26-Pose · Runtime provider: checkpoint not started.';
 }
 const evidenceInstructions = {
   stationary:
@@ -199,7 +240,10 @@ $('evidenceStart').onclick = async () => {
       trialId: $('trial').value || 'sop_check',
       participantId: $('participant').value,
       scenario: $('evidenceScenario').value,
-      detector: structuredClone(detectorMetadata),
+      detector:
+        $('backend').value === 'hybrid' && $('evidenceScenario').value !== 'small'
+          ? mediaPipeMetadata()
+          : structuredClone(detectorMetadata),
       liveConfig: config(),
       frameSize: { width: $('video').videoWidth, height: $('video').videoHeight },
       userAgent: navigator.userAgent,
@@ -213,8 +257,12 @@ $('evidenceStart').onclick = async () => {
         0,
         Math.ceil((10000 - performance.now() + evidence.startedAt) / 1000),
       );
+      const sampleLabel =
+        evidence.run.metadata.detector?.backend === 'YOLOv26 hand-box-assisted MediaPipe'
+          ? 'sampled hybrid frames'
+          : 'paired frames';
       $('evidenceStatus').textContent =
-        `Recording · ${seconds}s remaining · ${evidence.run.frames.length} paired frames`;
+        `Recording · ${seconds}s remaining · ${evidence.run.frames.length} ${sampleLabel}`;
       if (!seconds) void finishEvidence();
     };
     update();
@@ -288,7 +336,7 @@ function finishCalibration() {
       id: request.raceId || request.requestId,
       participantId: $('participant').value,
       race: request.context,
-      detector: structuredClone(detectorMetadata),
+      detector: structuredClone(liveDetectorMetadata()),
       settings: config(),
       frameSize: { width: $('video').videoWidth, height: $('video').videoHeight },
       calibration: structuredClone(calibrationMetadata),
@@ -408,12 +456,16 @@ function reset() {
   calibrated = false;
   $('arm').disabled = true;
 }
-function draw(canvas, hands, background, pointColor) {
+function draw(canvas, hands, background, pointColor, boxes = []) {
   const ctx = canvas.getContext('2d'),
     w = canvas.width,
     h = canvas.height;
   ctx.clearRect(0, 0, w, h);
   if (background) ctx.drawImage($('video'), 0, 0, w, h);
+  ctx.strokeStyle = '#61ddf3';
+  ctx.lineWidth = 2;
+  for (const [cx, cy, bw, bh] of boxes)
+    ctx.strokeRect((cx - bw / 2) * w, (cy - bh / 2) * h, bw * w, bh * h);
   for (const hand of hands) {
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = '#829dbb';
@@ -444,18 +496,16 @@ function accept(result) {
     busy = false;
     return;
   }
+  const useRefined = result.backend === 'YOLOv26 hand-box-assisted MediaPipe' || $('roi').checked;
   const raw = baseline.update(result.raw, result.timestampMs),
-    out = enhanced.update($('roi').checked ? result.enhanced : result.raw, result.timestampMs);
+    out = enhanced.update(useRefined ? result.enhanced : result.raw, result.timestampMs);
   lastResult = out;
   const pointerActive = dashboard?.handPointerActive() === true;
   dashboard?.updateHandPointer(handPointer.update(out, pointerActive), pointerActive);
   const pipelineMs = performance.now() - result.timestampMs;
-  evidence.record(
-    result,
-    pipelineMs,
-    pendingEvidence?.timestampMs === result.timestampMs ? pendingEvidence.ticket : null,
-    pendingEvidence?.image,
-  );
+  const evidenceTicket =
+    pendingEvidence?.timestampMs === result.timestampMs ? pendingEvidence.ticket : null;
+  evidence.record(result, pipelineMs, evidenceTicket, pendingEvidence?.image);
   pendingEvidence = null;
   let command = controls.read(out, armed);
   if (armed && pipelineMs > 350)
@@ -474,7 +524,13 @@ function accept(result) {
   if (!soloStart)
     $('controlStatus').textContent =
       `${armed ? 'Armed · ' + command.status : 'Disarmed'} · steering ${command.steer.toFixed(2)} · throttle ${command.throttle} · brake ${command.brake}`;
-  draw($('enhCanvas'), out.hands, true, '#75e8f8');
+  draw(
+    $('enhCanvas'),
+    out.hands,
+    true,
+    '#75e8f8',
+    result.assistedBoxes || result.personBoxes || [],
+  );
   updateSopIndicators(out, result);
   dashboard?.sync();
   $('rawCount').textContent = `${raw.observedPoints} raw landmarks`;
@@ -592,19 +648,59 @@ async function tick(now) {
     const cropRequested = $('roi').checked || evidence.active;
     pendingSample = null;
     pendingEvidence = null;
-    if ($('backend').value === 'mediapipe') {
-      const bitmap = await createImageBitmap($('video'));
+    const backend = $('backend').value,
+      runHybrid = hybridSop2Active() && !!evidenceTicket;
+    if (backend === 'mediapipe' || (backend === 'hybrid' && !runHybrid)) {
+      let bitmap = await createImageBitmap($('video'));
       if (!running || !worker || generation !== cameraGeneration) {
         bitmap.close();
         if (generation === cameraGeneration) busy = false;
         return;
       }
+      let image = null;
+      if (token || evidenceTicket) image = await encodeBitmap(bitmap);
       if (token || evidenceTicket) {
-        const image = await encodeBitmap(bitmap);
         if (token) pendingSample = { token, timestampMs, image };
         if (evidenceTicket) pendingEvidence = { ticket: evidenceTicket, timestampMs, image };
       }
-      worker.postMessage({ type: 'frame', bitmap, timestampMs, roi: cropRequested }, [bitmap]);
+      const roi = backend === 'hybrid' && hybridSop2Active() ? false : cropRequested;
+      worker.postMessage({ type: 'frame', bitmap, timestampMs, roi }, [bitmap]);
+      bitmap = null;
+    } else if (backend === 'hybrid') {
+      let bitmap = await createImageBitmap($('video'));
+      if (!running || !worker || generation !== cameraGeneration) {
+        bitmap.close();
+        if (generation === cameraGeneration) busy = false;
+        return;
+      }
+      const image = await encodeBitmap(bitmap);
+      if (evidenceTicket) pendingEvidence = { ticket: evidenceTicket, timestampMs, image };
+      try {
+        const inferenceStart = performance.now(),
+          response = await fetch('http://127.0.0.1:8000/infer?roi=false', {
+            method: 'POST',
+            headers: { 'Content-Type': 'image/jpeg' },
+            body: image,
+            signal: AbortSignal.timeout(30000),
+          });
+        if (!response.ok) throw Error(await response.text());
+        const boxResult = await response.json(),
+          assistedBoxes = (boxResult.raw || []).map((hand) => hand.box),
+          boxInferenceMs = boxResult.detectorMs || performance.now() - inferenceStart;
+        if (!running || generation !== cameraGeneration) {
+          bitmap.close();
+          bitmap = null;
+          return;
+        }
+        worker.postMessage({ type: 'frame', bitmap, timestampMs, assistedBoxes, boxInferenceMs }, [
+          bitmap,
+        ]);
+        bitmap = null;
+      } catch (error) {
+        bitmap.close();
+        bitmap = null;
+        throw error;
+      }
     } else {
       capture.width = $('video').videoWidth;
       capture.height = $('video').videoHeight;
@@ -612,15 +708,41 @@ async function tick(now) {
       const blob = await new Promise((resolve) => capture.toBlob(resolve, 'image/jpeg', 0.8));
       if (token) pendingSample = { token, timestampMs, image: blob };
       if (evidenceTicket) pendingEvidence = { ticket: evidenceTicket, timestampMs, image: blob };
-      const response = await fetch('http://127.0.0.1:8000/infer?roi=' + cropRequested, {
-        method: 'POST',
-        headers: { 'Content-Type': 'image/jpeg' },
-        body: blob,
-        signal: AbortSignal.timeout(5000),
-      });
+      const vanilla = backend === 'vanilla',
+        response = await fetch(
+          vanilla
+            ? 'http://127.0.0.1:8000/infer-vanilla'
+            : 'http://127.0.0.1:8000/infer?roi=' + cropRequested,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'image/jpeg' },
+            body: blob,
+            signal: AbortSignal.timeout(5000),
+          },
+        );
       if (!response.ok) throw Error(await response.text());
       if (generation !== cameraGeneration || !running) return;
-      await accept({ ...(await response.json()), timestampMs });
+      const result = await response.json();
+      if (vanilla) {
+        const personBoxes = (result.personBoxes || []).map((box) => [
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+          box.width,
+          box.height,
+        ]);
+        await accept({
+          raw: [],
+          enhanced: [],
+          crops: [],
+          personBoxes,
+          fullFrameMs: result.fullFrameMs,
+          detectorMs: result.detectorMs,
+          timestampMs,
+          backend: result.backend,
+        });
+      } else {
+        await accept({ ...result, timestampMs });
+      }
     }
   } catch (e) {
     if (generation !== cameraGeneration) return;
@@ -638,15 +760,33 @@ async function start() {
     lastVideo = -1;
     frameId = 0;
     recent = [];
-    if ($('backend').value === 'mediapipe') {
+    if ($('backend').value === 'mediapipe' || $('backend').value === 'hybrid')
       await prepareWorker();
+    if ($('backend').value === 'mediapipe') {
+      detectorMetadata = mediaPipeMetadata();
+    } else if ($('backend').value === 'hybrid') {
+      const r = await fetch('http://127.0.0.1:8000/health', { signal: AbortSignal.timeout(5000) });
+      if (!r.ok)
+        throw Error('A connected hand-pose checkpoint is required for YOLO box assistance.');
+      const model = await r.json();
       detectorMetadata = {
-        backend: 'MediaPipe temporary demo provider',
-        targetModel: 'Trained YOLOv26 Model',
-        checkpoint: 'MediaPipe Hand Landmarker asset (temporary preview)',
-        packageVersion: '1.1.1',
-        modelSha256: 'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1',
+        ...model,
+        backend: 'YOLOv26 hand-box-assisted MediaPipe',
+        boxModelBackend: model.backend,
+        boxProvider: 'Hand bounding boxes from the connected YOLOv26-Pose checkpoint',
+        landmarkProvider: 'MediaPipe Hand Landmarker',
+        method: 'YOLO hand boxes crop the frame; MediaPipe predicts the landmarks.',
       };
+    } else if ($('backend').value === 'vanilla') {
+      const r = await fetch('http://127.0.0.1:8000/status', { signal: AbortSignal.timeout(5000) });
+      if (!r.ok) throw Error('Could not check the local YOLOv26 helper.');
+      const status = await r.json();
+      if (!status.vanillaReady || !status.vanillaModel)
+        throw Error(
+          status.vanillaError ||
+            'Pretrained YOLOv26 weights are not loaded. Restart the local helper and retry.',
+        );
+      detectorMetadata = status.vanillaModel;
     } else {
       const r = await fetch('http://127.0.0.1:8000/health', { signal: AbortSignal.timeout(5000) });
       if (!r.ok) throw Error('Trained YOLOv26 Model backend is not ready.');
@@ -676,8 +816,12 @@ async function start() {
     $('stop').disabled = $('calibrate').disabled = $('record').disabled = false;
     notice(
       $('backend').value === 'mediapipe'
-        ? 'Trained YOLOv26 Model preview active; MediaPipe temporarily supplies landmarks. Camera images remain on this computer.'
-        : 'Trained YOLOv26 Model checkpoint connected. Verify its provenance and save its hash with every trial.',
+        ? 'MediaPipe preview active. Camera images remain on this computer.'
+        : $('backend').value === 'hybrid'
+          ? 'Hybrid selected: live controls use MediaPipe; YOLO box assistance runs only on sampled Small visible fingertips SOP2 frames.'
+          : $('backend').value === 'vanilla'
+            ? 'Generic COCO-pretrained YOLOv26 control active: whole-person boxes only; no hand/fingertip landmarks.'
+            : 'Trained YOLOv26 Model checkpoint connected. Verify its provenance and save its hash with every trial.',
     );
     void tick(performance.now());
     if (pendingRace) beginSoloStart();
@@ -935,6 +1079,12 @@ dashboard = initResearchDashboard({
   useYolo: async () => {
     stop();
     $('backend').value = 'yolo';
+    await start();
+    dashboard?.sync(true);
+  },
+  useHybrid: async () => {
+    stop();
+    $('backend').value = 'hybrid';
     await start();
     dashboard?.sync(true);
   },

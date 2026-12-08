@@ -251,6 +251,154 @@ test('capture excludes frames requested before a check and stops recording on fi
   assert.equal(saved.metadata.finishReason, 'finished early');
   assert.equal(saved.frames[0].reference, undefined);
 });
+test('hybrid evidence stores only matching sampled YOLO frames', async () => {
+  const capture = new EvidenceCapture(),
+    input = run(1);
+  input.metadata.scenario = 'small';
+  input.metadata.detector.backend = 'YOLOv26 hand-box-assisted MediaPipe';
+  capture.start(input.metadata, 100);
+  const result = {
+    raw: cameraHands(),
+    enhanced: cameraHands(),
+    fullFrameMs: 5,
+    detectorMs: 25,
+    boxInferenceMs: 15,
+    assistedBoxes: [[0.5, 0.5, 0.2, 0.2]],
+    crops: [{}],
+    timestampMs: 101,
+  };
+  capture.record(result, 30, null, null);
+  assert.equal(capture.run.frames.length, 0);
+
+  const ticket = capture.reserve(result.timestampMs);
+  capture.record(result, 30, ticket, null);
+  const saved = await capture.finish();
+  assert.equal(saved.frames.length, 1);
+  assert.equal(saved.frames[0].boxProposals, 1);
+  assert.equal(saved.frames[0].cropPasses, 1);
+});
+test('hybrid evidence reports box proposals separately from crop attempts and timings', async () => {
+  const input = run(2);
+  input.metadata.scenario = 'small';
+  input.metadata.detector.backend = 'YOLOv26 hand-box-assisted MediaPipe';
+  Object.assign(input.frames[0], {
+    fullFrameMs: 18,
+    detectorMs: 145,
+    boxInferenceMs: 110,
+    boxProposals: 1,
+    cropPasses: 1,
+  });
+  Object.assign(input.frames[1], {
+    fullFrameMs: 22,
+    detectorMs: 22,
+    boxInferenceMs: 90,
+    boxProposals: 0,
+    cropPasses: 0,
+  });
+
+  const report = analyzeEvidence(input);
+  assert.equal(report.boxProposalCount, 1);
+  assert.equal(report.boxProposalFrames, 1);
+  assert.equal(report.cropPassFrames, 1);
+  assert.equal(report.fullFrameP95Ms, 22);
+  assert.equal(report.boxInferenceP95Ms, 110);
+  assert.equal(report.cropInclusiveP95Ms, 145);
+  assert.match(report.limitations.join(' '), /sampled SOP 2 frames/);
+
+  const pdf = await buildEvidencePdf(report).text();
+  assert.match(pdf, /YOLO box proposals/);
+  assert.match(pdf, /YOLO box inference p95/);
+  assert.match(pdf, /Full-frame MediaPipe baseline/);
+  assert.match(pdf, /Full-frame MediaPipe inference p95/);
+});
+test('YOLO-Pose evidence labels raw output as a within-model reference', async () => {
+  const input = run(1);
+  input.metadata.detector = {
+    backend: 'Ultralytics hand checkpoint',
+    architectureConfig: 'yolo26n-pose.yaml',
+    checkpoint: 'yolov26_hand_keypoints_best.pt',
+  };
+  const pdf = await buildEvidencePdf(analyzeEvidence(input)).text();
+  assert.match(pdf, /Within-provider reference: Hand model raw full-frame YOLOv26-Pose/);
+  assert.match(pdf, /Hand model raw full-frame YOLOv26-Pose/);
+});
+test('pretrained box-only control reports person boxes and hand PCK as not applicable', async () => {
+  const input = run(1);
+  input.metadata.detector = {
+    backend: 'Vanilla YOLOv26',
+    checkpoint: 'yolo26n.pt',
+    task: 'detect',
+    keypoints: 0,
+  };
+  input.frames[0].rawHands = [];
+  input.frames[0].refinedHands = [];
+  input.frames[0].personBoxCount = 1;
+  reviewFrame(input.frames[0]);
+
+  const report = analyzeEvidence(input);
+  assert.equal(report.personBoxCount, 1);
+  assert.equal(report.personBoxFrames, 1);
+  assert.equal(report.cropPassFrames, 0);
+  assert.equal(report.results.raw.accuracy.all.visibleReferencePoints, 5);
+  assert.equal(report.results.raw.accuracy.all.detectedPCK, null);
+  assert.equal(report.results.raw.accuracy.all.outputPCK, null);
+  assert.equal(report.results.raw.accuracy.all.missedPoints, 5);
+  assert.match(report.limitations.join(' '), /Hand-keypoint PCK is not applicable/);
+
+  const pdf = await buildEvidencePdf(report).text();
+  assert.match(pdf, /Generic pretrained YOLOv26 person boxes/);
+  assert.match(pdf, /Person-box detections across frames: 1/);
+  assert.match(pdf, /hand-keypoint PCK is not applicable/);
+  assert.match(pdf, /not an untrained\/random-weight control/);
+  assert.match(pdf, /Selected inference provider: Pretrained YOLOv26 person-box detector/);
+  assert.match(pdf, /not a paired comparison between models/);
+  assert.match(pdf, /Hand-crop inference: Not performed by this box-only provider/);
+});
+test('paired capability report scores the hand model and keeps control PCK not applicable', async () => {
+  const input = run(1);
+  input.metadata.detector = {
+    backend: 'Ultralytics hand checkpoint',
+    architectureConfig: 'yolo26n-pose.yaml',
+    checkpoint: 'yolov26_hand_keypoints_best.pt',
+    keypoints: 21,
+    modelSha256: 'hand-hash',
+  };
+  input.metadata.modelComparison = {
+    status: 'complete',
+    controlModel: {
+      backend: 'Vanilla YOLOv26',
+      checkpoint: 'yolo26n.pt',
+      task: 'detect',
+      keypoints: 0,
+      modelSha256: 'control-hash',
+    },
+    pairedSourcePhotos: 1,
+    method: 'Same saved source JPEGs',
+    completedAt: '2026-10-22T00:01:00Z',
+  };
+  reviewFrame(input.frames[0]);
+  input.frames[0].modelControl = {
+    personBoxCount: 1,
+    inferenceMs: 22,
+    modelSha256: 'control-hash',
+  };
+
+  const report = analyzeEvidence(input),
+    comparison = report.capabilityComparison,
+    pdf = await buildEvidencePdf(report).text();
+  assert.equal(comparison.pairedSourcePhotos, 1);
+  assert.equal(comparison.controlPersonBoxCount, 1);
+  assert.equal(comparison.controlHandKeypointPCK, null);
+  assert.equal(comparison.targetHandInstanceRecall, 1);
+  assert.equal(comparison.targetHandPCK, 1);
+  assert.match(pdf, /New hand capability vs generic pretrained control/);
+  assert.match(pdf, /Control hand-keypoint PCK: Not applicable/);
+  assert.match(pdf, /Hand-model matched reference hands: 1 \/ 1/);
+  assert.match(pdf, /not a PCK improvement delta against an incompatible control/);
+
+  delete input.frames[0].modelControl;
+  assert.throws(() => validateEvidence(input), /comparison is incomplete or inconsistent/);
+});
 test('CSV result rows retain model identity, denominators and missing accuracy values', () => {
   const input = run();
   input.metadata.detector = { backend: 'unit checkpoint', modelSha256: 'abc' };
@@ -259,4 +407,5 @@ test('CSV result rows retain model identity, denominators and missing accuracy v
   assert.equal(rows[0].checkpointSha256, 'abc');
   assert.equal(rows[0].visiblePoints, 0);
   assert.equal(rows[0].smallTipDetectedPCK, null);
+  assert.equal(rows[0].boxProposals, 0);
 });

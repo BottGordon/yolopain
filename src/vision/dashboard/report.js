@@ -78,11 +78,11 @@ class Pdf {
   fact(label, value) {
     this.paragraph(label + ': ' + String(value), { size: 10, gap: 6, color: colors.ink });
   }
-  chart(label, a, b, enhancedLabel = 'Enhanced') {
+  chart(label, a, b, enhancedLabel = 'Enhanced', baselineLabel = 'Raw baseline') {
     this.ensure(138);
     this.paragraph(label, { size: 12, bold: true, color: colors.ink, gap: 5 });
     for (const [name, value, color] of [
-      ['Baseline', a, colors.blue],
+      [baselineLabel, a, colors.blue],
       [enhancedLabel, b, colors.cyan],
     ]) {
       this.text(name, 48, this.y, 10, false, colors.muted);
@@ -150,15 +150,40 @@ export function buildEvidencePdf(report) {
   const pdf = new Pdf(),
     r = report.results,
     m = report.metadata,
-    backend = String(m.detector?.backend || '').toLowerCase().includes('mediapipe')
-      ? 'MediaPipe temporary preview provider'
-      : m.detector?.backend || 'Unknown provider';
-  const cropMethod = backend.toLowerCase().includes('mediapipe')
-    ? 'MediaPipe ROI upscaling proxy (not P2)'
-    : 'Crop refinement only';
+    capability = report.capabilityComparison,
+    backendName = String(m.detector?.backend || ''),
+    hybrid = backendName.toLowerCase().includes('hand-box-assisted'),
+    vanilla = backendName.toLowerCase().includes('vanilla yolov26'),
+    backend = vanilla
+      ? 'Pretrained YOLOv26 person-box detector'
+      : hybrid
+        ? 'YOLOv26 hand-box-assisted MediaPipe'
+        : backendName.toLowerCase().includes('mediapipe')
+          ? 'MediaPipe temporary preview provider'
+          : backendName || 'Unknown provider',
+    baselineLabel = vanilla
+      ? 'Generic pretrained YOLOv26 person boxes (no hand keypoints)'
+      : hybrid
+        ? 'Full-frame MediaPipe baseline'
+        : backend.toLowerCase().includes('mediapipe')
+          ? 'Raw full-frame MediaPipe preview'
+          : /pose/i.test(String(m.detector?.architectureConfig || ''))
+            ? 'Hand model · raw full-frame YOLOv26-Pose'
+            : 'Raw full-frame ' + backend,
+    cropMethod = vanilla
+      ? 'No hand-keypoint output'
+      : hybrid
+        ? 'YOLOv26 hand-box-assisted MediaPipe crops (not P2)'
+        : backend.toLowerCase().includes('mediapipe')
+          ? 'MediaPipe ROI upscaling proxy (not P2)'
+          : 'Crop refinement only';
   pdf.pageStart('SOP measurement report');
   pdf.paragraph(
-    'Recorded evidence from the same camera frames, compared with separate processing features.',
+    capability
+      ? `Capability control: generic COCO-pretrained YOLOv26 (${capability.controlModel.checkpoint}). Both models were evaluated on the same ${capability.pairedSourcePhotos} saved source photos. The control has no hand-keypoint head, so hand PCK is not applicable to it. Feature variants below compare processing on the hand model only.`
+      : vanilla
+        ? `Selected control: ${baselineLabel}. This detector is not an untrained/random-weight control. It uses COCO-pretrained weights and has no hand-keypoint head. This report uses one inference provider; it is not a paired comparison between models.`
+        : `Within-provider reference: ${baselineLabel}. Processing-feature variants use the same recorded frames. This report uses one inference provider; it is not a paired comparison between models.`,
     { size: 12, color: colors.ink },
   );
   pdf.heading('Recording');
@@ -167,7 +192,8 @@ export function buildEvidencePdf(report) {
     ['Participant', m.participantId],
     ['Scenario', m.scenario],
     ['Started', m.startedAt],
-    ['Target model', 'Trained YOLOv26 Model'],
+    ['Selected inference provider', backend],
+    [vanilla ? 'Control output' : 'Within-provider reference', baselineLabel],
     ['Runtime provider', backend],
     ['Runtime asset/checkpoint', m.detector?.checkpoint || 'No YOLOv26 checkpoint connected'],
     ['Captured frames', report.recordedFrames],
@@ -175,43 +201,94 @@ export function buildEvidencePdf(report) {
     ['Visible reference points', r.raw.accuracy.all.visibleReferencePoints],
   ])
     pdf.fact(label, value);
+  if (vanilla) {
+    pdf.fact('Person-box detections across frames', report.personBoxCount);
+    pdf.fact('Frames with person boxes', report.personBoxFrames);
+  }
+  if (m.samplingNote) pdf.paragraph(m.samplingNote);
   pdf.heading('Read this result in context');
   pdf.paragraph(
     report.reviewedFrames
       ? 'Measurements apply to the reviewed visible landmarks in this recording. They do not automatically establish that an SOP is resolved.'
       : 'Reference positions have not been reviewed. Position accuracy is not measured.',
   );
+  if (capability) {
+    pdf.heading('New hand capability vs generic pretrained control');
+    pdf.fact(
+      'Control model outputs',
+      `${capability.controlModel.checkpoint}: person boxes only; no hand keypoints`,
+    );
+    pdf.fact(
+      'Hand-model output',
+      `${m.detector?.keypoints || 0} hand landmarks from ${m.detector?.checkpoint || 'selected checkpoint'}`,
+    );
+    pdf.fact(
+      'Control person boxes on paired photos',
+      `${capability.controlPersonBoxCount} across ${capability.controlPersonBoxFrames} photos`,
+    );
+    pdf.fact('Control hand-keypoint PCK', 'Not applicable - no hand-keypoint output');
+    pdf.fact(
+      'Hand-model predictions on paired photos',
+      `${capability.targetHandInstances} hand instance(s) across ${capability.targetHandOutputFrames} photo(s)`,
+    );
+    pdf.fact(
+      'Hand-model matched reference hands',
+      capability.targetHandInstanceRecall == null
+        ? 'Not measured - review hand references'
+        : `${capability.matchedReferenceHands} / ${capability.reviewedReferenceHands} (${pct(capability.targetHandInstanceRecall)})`,
+    );
+    pdf.fact(
+      'Hand-model PCK / small-hand fingertip PCK',
+      `${pct(capability.targetHandPCK)} / ${pct(capability.targetSmallHandFingertipPCK)}`,
+    );
+    pdf.paragraph(
+      'Research purpose: provide 21-point palm/fingertip output for hand localization where a generic COCO-pretrained detector returns only person boxes. This demonstrates added hand-output capability; it is not a PCK improvement delta against an incompatible control. SOP feature results below separately measure smoothing, crop refinement and holding on the hand model.',
+      { bold: true, color: colors.blue },
+    );
+  }
   if (String(m.detector?.backend).toLowerCase().includes('mediapipe'))
     pdf.paragraph(
-      'TARGET MODEL: Trained YOLOv26 Model. Runtime provider: MediaPipe temporary preview. These measurements are not YOLOv26 results.',
+      'These measurements use MediaPipe as a temporary preview provider; they are not YOLOv26 results.',
+      { bold: true, color: colors.blue },
+    );
+  if (vanilla)
+    pdf.paragraph(
+      'This generic COCO-pretrained detector predicts person boxes only. It has no hand/fingertip keypoint head, so hand-keypoint PCK is not applicable. Person boxes are reported separately and are not hand detections. This is a pretrained detector, not an untrained/random-weight control.',
       { bold: true, color: colors.blue },
     );
   pdf.paragraph(
     'Evaluated features are prototype output smoothing, extra crop inference and bounded coordinate holding. The paper’s weighted coordinate loss, stride-4 P2 path and occlusion-training proposal are not implemented.',
   );
   pdf.pageStart('SOP 1 - palm/finger localization');
+  pdf.paragraph(
+    'Purpose: add palm and finger localization where the generic control has no hand-keypoint output. This section scores the hand model against manual points; its smoothing comparison is a separate processing test.',
+  );
   pdf.chart(
     'Palm landmark PCK',
     r.raw.accuracy.palm.detectedPCK,
     r.smoothing.accuracy.palm.detectedPCK,
     'Smoothing only',
+    baselineLabel,
   );
   pdf.chart(
     'Finger landmark PCK',
     r.raw.accuracy.finger.detectedPCK,
     r.smoothing.accuracy.finger.detectedPCK,
     'Smoothing only',
+    baselineLabel,
   );
   pdf.fact('Reviewed palm points', r.raw.accuracy.palm.visibleReferencePoints);
   pdf.fact('Reviewed finger points', r.raw.accuracy.finger.visibleReferencePoints);
   pdf.paragraph(
-    'Result: ' +
-      enhancementFinding(
-        'smoothing detected PCK',
-        r.raw.accuracy.all.detectedPCK,
-        r.smoothing.accuracy.all.detectedPCK,
-        `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
-      ),
+    vanilla
+      ? 'The person-box baseline produces no hand landmarks. Every reviewed visible hand point without a matching landmark is counted as a miss; smoothing cannot create missing keypoints.'
+      : 'Result: ' +
+          enhancementFinding(
+            'smoothing detected PCK',
+            r.raw.accuracy.all.detectedPCK,
+            r.smoothing.accuracy.all.detectedPCK,
+            `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+          ),
     { bold: true, color: colors.blue },
   );
   if (r.raw.staticMeanStepPx != null && r.smoothing.staticMeanStepPx != null)
@@ -226,17 +303,21 @@ export function buildEvidencePdf(report) {
         ),
       { bold: true, color: colors.blue },
     );
-  pdf.fact('Static point motion - baseline', fixed(r.raw.staticMeanStepPx, ' px/frame'));
+  pdf.fact('Static point motion - ' + baselineLabel, fixed(r.raw.staticMeanStepPx, ' px/frame'));
   pdf.fact('Static point motion - smoothing', fixed(r.smoothing.staticMeanStepPx, ' px/frame'));
   pdf.paragraph(
     'Static point motion is a movement proxy only when the reviewer declares that hands remained still. Smoother output does not by itself demonstrate lower spatial error. Motion response delay needs a separate synchronized measurement.',
   );
   pdf.pageStart('SOP 2 - small visible fingertips');
+  pdf.paragraph(
+    'Purpose: evaluate small fingertip localization. The generic control has no fingertip output, so its fingertip PCK is not applicable; the chart measures the hand model and its crop-refinement variant.',
+  );
   pdf.chart(
     'Fingertip PCK for reference-small hands',
     r.raw.accuracy.smallTips.detectedPCK,
     r.crop.accuracy.smallTips.detectedPCK,
     cropMethod,
+    baselineLabel,
   );
   pdf.fact('Reviewed small-hand fingertip points', r.raw.accuracy.smallTips.visibleReferencePoints);
   if (!r.raw.accuracy.smallTips.visibleReferencePoints) {
@@ -259,39 +340,64 @@ export function buildEvidencePdf(report) {
     }
   }
   pdf.paragraph(
-    'Result: ' +
-      enhancementFinding(
-        'crop refinement small-hand fingertip PCK',
-        r.raw.accuracy.smallTips.detectedPCK,
-        r.crop.accuracy.smallTips.detectedPCK,
-        `${r.raw.accuracy.smallTips.visibleReferencePoints} reviewed small-hand fingertip points`,
-      ),
+    vanilla
+      ? 'Not applicable to this model: the person-box detector provides no fingertip landmarks for crop refinement.'
+      : 'Result: ' +
+          enhancementFinding(
+            'crop refinement small-hand fingertip PCK',
+            r.raw.accuracy.smallTips.detectedPCK,
+            r.crop.accuracy.smallTips.detectedPCK,
+            `${r.raw.accuracy.smallTips.visibleReferencePoints} reviewed small-hand fingertip points`,
+          ),
     { bold: true, color: colors.blue },
   );
+  if (vanilla) pdf.fact('Hand-crop inference', 'Not performed by this box-only provider');
+  else
+    pdf.fact(
+      'Frames attempting an extra crop',
+      report.cropPassFrames + ' of ' + report.recordedFrames,
+    );
+  if (hybrid) {
+    pdf.fact('YOLO box proposals', report.boxProposalCount);
+    pdf.fact('Frames with a YOLO box proposal', report.boxProposalFrames);
+    pdf.fact('YOLO box inference p95', fixed(report.boxInferenceP95Ms, ' ms'));
+  }
   pdf.fact(
-    'Frames attempting an extra crop',
-    report.cropPassFrames + ' of ' + report.recordedFrames,
+    vanilla
+      ? 'Pretrained YOLOv26 detection p95'
+      : hybrid
+        ? 'Full-frame MediaPipe inference p95'
+        : 'Full-frame inference p95',
+    fixed(report.fullFrameP95Ms, ' ms'),
   );
-  pdf.fact('Full-frame inference p95', fixed(report.fullFrameP95Ms, ' ms'));
-  pdf.fact('Crop-inclusive inference p95', fixed(report.cropInclusiveP95Ms, ' ms'));
+  if (!vanilla) pdf.fact('Crop-inclusive inference p95', fixed(report.cropInclusiveP95Ms, ' ms'));
   pdf.paragraph(
     'Small-hand definition: maximum span of marked visible palm anchors at most 12.5% of image width. This is an operational pixel-size definition, not an assumed physical distance.',
   );
   pdf.paragraph(
-    'The crop needs an initial full-frame hand detection. A completely missed hand may remain missed. These results evaluate an inference-time crop proxy, not YOLO P2, a learned loss, or an occlusion-training change.',
+    vanilla
+      ? 'This detector returns whole-person boxes only and has no hand-keypoint head. No hand ROI crop is performed or evaluated in this run.'
+      : hybrid
+        ? 'YOLO box proposals and crop-inclusive timings are recorded only on sampled SOP 2 frames. A proposal is not proof of correct localization, and a crop pass is not proof of successful landmark detection. A completely missed hand may remain missed. This is not YOLO P2, a learned loss, or an occlusion-training change.'
+        : 'The crop needs an initial full-frame hand detection. A completely missed hand may remain missed. These results evaluate an inference-time crop proxy, not YOLO P2, a learned loss, or an occlusion-training change.',
   );
   pdf.pageStart('SOP 3 - occlusion and self-occlusion');
+  pdf.paragraph(
+    'Purpose: maintain hand output through short detection gaps. The current holding feature is an inference-time prototype, not the paper’s occlusion-training method; the person-box control has no hand coordinates to hold.',
+  );
   pdf.chart(
     'Output availability - not coordinate accuracy',
     r.raw.outputAvailability,
     r.continuity.outputAvailability,
     'Holding only',
+    baselineLabel,
   );
   pdf.chart(
     'Visible-point output PCK, including held points',
     r.raw.accuracy.all.outputPCK,
     r.continuity.accuracy.all.outputPCK,
     'Holding only',
+    baselineLabel,
   );
   pdf.fact('Holding condition - detected availability', pct(r.continuity.detectedAvailability));
   pdf.fact('Holding condition - held availability', pct(r.continuity.heldAvailability));
@@ -304,23 +410,27 @@ export function buildEvidencePdf(report) {
     fixed(r.continuity.longestMissingHandSpanMs, ' ms'),
   );
   pdf.paragraph(
-    'Result: ' +
-      enhancementFinding(
-        'holding output availability',
-        r.raw.outputAvailability,
-        r.continuity.outputAvailability,
-        'declared two-hand task',
-      ),
+    vanilla
+      ? 'No hand landmarks were available to hold; person-box detections are not hand-coordinate output.'
+      : 'Result: ' +
+          enhancementFinding(
+            'holding output availability',
+            r.raw.outputAvailability,
+            r.continuity.outputAvailability,
+            'declared two-hand task',
+          ),
     { bold: true, color: colors.blue },
   );
   pdf.paragraph(
-    'Result: ' +
-      enhancementFinding(
-        'holding visible-point output PCK',
-        r.raw.accuracy.all.outputPCK,
-        r.continuity.accuracy.all.outputPCK,
-        `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
-      ),
+    vanilla
+      ? 'Holding cannot improve hand PCK for this detector because it produces no hand landmarks.'
+      : 'Result: ' +
+          enhancementFinding(
+            'holding visible-point output PCK',
+            r.raw.accuracy.all.outputPCK,
+            r.continuity.accuracy.all.outputPCK,
+            `${r.raw.accuracy.all.visibleReferencePoints} manually marked visible points`,
+          ),
     { bold: true, color: colors.blue },
   );
   pdf.paragraph(
@@ -335,7 +445,7 @@ export function buildEvidencePdf(report) {
   );
   if (m.detector?.modelSha256) pdf.fact('Model SHA-256', m.detector.modelSha256);
   pdf.paragraph(
-    'Five conditions replay identical frames: raw baseline, smoothing only, crop only, holding only, and all three together. PCK is the fraction of marked visible points within 5% of the maximum marked palm-anchor distance. Missing visible points are failures; mean detected error excludes misses.',
+    'Five conditions replay identical frames: raw selected-provider output, smoothing only, crop only, holding only, and all three together. They are within-provider processing comparisons, not a model-capability comparison. PCK is the fraction of marked visible points within 5% of the maximum marked palm-anchor distance. Missing visible points are failures; mean detected error excludes misses.',
   );
   for (const note of report.limitations) pdf.paragraph('- ' + note, { size: 9, gap: 6 });
   return new Blob([pdf.bytes()], { type: 'application/pdf' });
