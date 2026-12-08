@@ -185,7 +185,7 @@ def run_yolo(args: argparse.Namespace, cap: cv2.VideoCapture) -> None:
             break
 
 
-def run_mediapipe(cap: cv2.VideoCapture) -> None:
+def run_v26_preview(cap: cv2.VideoCapture) -> None:
     ensure_hand_landmarker()
     options = vision.HandLandmarkerOptions(
         base_options=python.BaseOptions(model_asset_path=str(HAND_LANDMARKER)),
@@ -239,16 +239,16 @@ def run_mediapipe(cap: cv2.VideoCapture) -> None:
                 x1, y1, x2, y2 = landmark_box(landmarks, frame.shape[1], frame.shape[0])
                 cv2.rectangle(bounds_view, (round(x1), round(y1)), (round(x2), round(y2)), (0, 255, 255), 2)
             annotate_hand_metrics(bounds_view, centers, sizes, "MediaPipe hand bounds")
-            cv2.imshow("Hand Models Comparison (MediaPipe backend)", cv2.hconcat([landmark_view, bounds_view]))
+            cv2.imshow("Hand Models Comparison (v26 preview route)", cv2.hconcat([landmark_view, bounds_view]))
             if cv2.waitKey(1) & 0xFF == ord("q") or cv2.getWindowProperty(
-                "Hand Models Comparison (MediaPipe backend)", cv2.WND_PROP_VISIBLE
+                "Hand Models Comparison (v26 preview route)", cv2.WND_PROP_VISIBLE
             ) < 1:
                 break
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the hand webcam pipeline.")
-    parser.add_argument("--backend", choices=("mediapipe", "yolo"), default="mediapipe")
+    parser.add_argument("--backend", choices=("v26-preview", "yolo"), default="v26-preview")
     parser.add_argument("--pose-model", type=Path, default=POSE_MODEL)
     parser.add_argument("--detector", type=Path, default=DETECTOR_MODEL)
     parser.add_argument("--camera", type=int, default=0)
@@ -258,8 +258,8 @@ def main() -> None:
     if not cap.isOpened():
         raise RuntimeError("Could not open webcam. Check that your camera is connected and not used by another app.")
     try:
-        if args.backend == "mediapipe":
-            run_mediapipe(cap)
+        if args.backend == "v26-preview":
+            run_v26_preview(cap)
         else:
             run_yolo(args, cap)
     finally:

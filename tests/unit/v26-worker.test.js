@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-test('MediaPipe small-hand ROI pass upsamples and remaps paired landmarks', async () => {
+test('V26 preview small-hand ROI pass upsamples and remaps paired landmarks', async () => {
   const source = await readFile(
-      new URL('../../public/vision/mediapipe-worker.js', import.meta.url),
+      new URL('../../public/vision/v26-worker.js', import.meta.url),
       'utf8',
     ),
     rawPoints = Array.from({ length: 21 }, (_, i) => ({

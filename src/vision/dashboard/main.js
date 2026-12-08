@@ -347,14 +347,14 @@ export function initResearchDashboard(api) {
       rejected = knownReviews.filter((r) => r.status === 'rejected').length,
       held = s.lastResult?.heldPoints || 0,
       fresh = s.lastResult?.hands?.filter((h) => h.palm.state === 'detected').length || 0,
-      selectedMediaPipe = $('backend').value === 'mediapipe',
-      runtimeIsMediaPipe = s.running
+      selectedV26Preview = $('backend').value === 'v26',
+      runtimeIsTemporaryPreview = s.running
         ? String(s.detector?.backend || '').toLowerCase().includes('mediapipe')
-        : selectedMediaPipe,
-      checkpointActive = s.running && !runtimeIsMediaPipe && !!s.detector?.checkpoint;
+        : selectedV26Preview,
+      checkpointActive = s.running && !runtimeIsTemporaryPreview && !!s.detector?.checkpoint;
     setText(
       'workspaceBackend',
-      runtimeIsMediaPipe
+      runtimeIsTemporaryPreview
         ? 'Temporary preview provider (not trained YOLOv26 results)'
         : checkpointActive
           ? 'Preview provider: connected YOLOv26 checkpoint'
@@ -362,7 +362,7 @@ export function initResearchDashboard(api) {
     );
     setText(
       'cameraModeLabel',
-      runtimeIsMediaPipe
+      runtimeIsTemporaryPreview
         ? 'Trained YOLOv26 preview (temporary provider)'
         : checkpointActive
           ? 'YOLOv26 checkpoint'

@@ -137,12 +137,12 @@ function renderResults() {
     source = String(run.metadata.detector?.backend || 'Unknown backend');
   const hybrid = source.toLowerCase().includes('hand-box-assisted'),
     vanilla = source.toLowerCase().includes('vanilla yolov26'),
-    demo = !hybrid && source.toLowerCase().includes('mediapipe'),
+    isV26Preview = !hybrid && source.toLowerCase().includes('mediapipe'),
     baselineLabel = vanilla
       ? 'Generic pretrained YOLOv26 person boxes (no hand keypoints)'
       : hybrid
         ? 'Full-frame temporary preview baseline'
-        : demo
+        : isV26Preview
           ? 'Raw full-frame temporary preview'
           : /pose/i.test(String(run.metadata.detector?.architectureConfig || ''))
             ? 'Hand model · raw full-frame YOLOv26-Pose'
@@ -151,14 +151,14 @@ function renderResults() {
       ? 'Generic pretrained YOLOv26 · whole-person boxes only'
       : hybrid
         ? 'Hybrid · YOLOv26 hand boxes + temporary preview landmarks'
-        : demo
+        : isV26Preview
           ? 'Trained YOLOv26 Model · temporary preview provider'
           : '21-point hand model · ' + source,
     cropMethod = vanilla
       ? 'No hand-keypoint output'
       : hybrid
         ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
-        : demo
+        : isV26Preview
           ? 'Trained YOLOv26 small-hand ROI upscaling preview (not P2)'
           : 'crop refinement only';
   $('modelBadge').textContent = displaySource;
@@ -166,7 +166,7 @@ function renderResults() {
     ? 'vanilla'
     : hybrid
       ? 'hybrid'
-      : demo
+      : isV26Preview
         ? 'demo'
         : 'pending';
   $('frameFact').textContent = String(report.recordedFrames);
@@ -297,7 +297,7 @@ function renderResults() {
         report.metadata.detector?.backend?.toLowerCase().includes('hand-box-assisted')
           ? `${report.boxProposalCount} YOLO box proposal(s) across ${report.boxProposalFrames} frame(s); sampled SOP2 frames only. YOLO box inference p95: ${number(report.boxInferenceP95Ms, ' ms')}. `
           : ''
-      }${vanilla ? 'Pretrained YOLOv26 detection' : demo || hybrid ? 'Full-frame preview' : 'Full-frame YOLOv26-Pose'} p95: ${number(report.fullFrameP95Ms, ' ms')}${vanilla ? '.' : `; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`}`,
+      }${vanilla ? 'Pretrained YOLOv26 detection' : isV26Preview || hybrid ? 'Full-frame preview' : 'Full-frame YOLOv26-Pose'} p95: ${number(report.fullFrameP95Ms, ' ms')}${vanilla ? '.' : `; crop-inclusive p95: ${number(report.cropInclusiveP95Ms, ' ms')}.`}`,
       'pairFoot',
     ),
   );

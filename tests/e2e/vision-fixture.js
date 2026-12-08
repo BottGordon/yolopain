@@ -32,7 +32,7 @@ export async function mockHandDetector(page) {
       document.head.append(style);
     });
   });
-  await page.route('**/vision/mediapipe-worker.js', (route) =>
+  await page.route('**/vision/v26-worker.js', (route) =>
     route.fulfill({
       contentType: 'text/javascript',
       body: `let mode='open';self.onmessage=({data:d})=>{

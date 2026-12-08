@@ -13,5 +13,5 @@ backend/local_models/
 research/results/
 
 # Recreated from the pinned @mediapipe/tasks-vision dependency during postinstall
-/public/vendor/mediapipe/wasm/
-/public/vendor/mediapipe/vision_bundle.js
+/public/vendor/v26/wasm/
+/public/vendor/v26/vision_bundle.js

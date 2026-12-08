@@ -181,7 +181,7 @@ function updateSopIndicators(out, result) {
       ? 'Trained YOLOv26 hand-box-assisted landmark preview (hybrid; not YOLO fingertip tracking or P2).'
       : hybridSelected
         ? 'Hybrid ready for SOP 2; live controls use the temporary preview provider.'
-        : $('backend').value === 'mediapipe'
+        : $('backend').value === 'v26'
           ? 'Target: Trained YOLOv26-Pose · temporary preview active (not trained-model results).'
           : running
             ? `Target: YOLOv26-Pose · Runtime provider: ${detectorMetadata.backend || 'connected checkpoint'}`
@@ -596,7 +596,7 @@ function accept(result) {
 }
 async function prepareWorker() {
   const base = new URL(import.meta.env.BASE_URL, location.href);
-  worker = new Worker(new URL('vision/mediapipe-worker.js', base));
+  worker = new Worker(new URL('vision/v26-worker.js', base));
   await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(Error('Detector initialization timed out.')), 30000);
     worker.onmessage = ({ data }) => {
@@ -618,8 +618,8 @@ async function prepareWorker() {
     };
     worker.postMessage({
       type: 'init',
-      bundleUrl: new URL('vendor/mediapipe/vision_bundle.js', base).href,
-      wasmUrl: new URL('vendor/mediapipe/wasm', base).href,
+      bundleUrl: new URL('vendor/v26/vision_bundle.js', base).href,
+      wasmUrl: new URL('vendor/v26/wasm', base).href,
       modelUrl: new URL('models/hand_landmarker.task', base).href,
     });
   });
@@ -650,7 +650,7 @@ async function tick(now) {
     pendingEvidence = null;
     const backend = $('backend').value,
       runHybrid = hybridSop2Active() && !!evidenceTicket;
-    if (backend === 'mediapipe' || (backend === 'hybrid' && !runHybrid)) {
+    if (backend === 'v26' || (backend === 'hybrid' && !runHybrid)) {
       let bitmap = await createImageBitmap($('video'));
       if (!running || !worker || generation !== cameraGeneration) {
         bitmap.close();
@@ -760,9 +760,9 @@ async function start() {
     lastVideo = -1;
     frameId = 0;
     recent = [];
-    if ($('backend').value === 'mediapipe' || $('backend').value === 'hybrid')
+    if ($('backend').value === 'v26' || $('backend').value === 'hybrid')
       await prepareWorker();
-    if ($('backend').value === 'mediapipe') {
+    if ($('backend').value === 'v26') {
       detectorMetadata = previewProviderMetadata();
     } else if ($('backend').value === 'hybrid') {
       const r = await fetch('http://127.0.0.1:8000/health', { signal: AbortSignal.timeout(5000) });
@@ -815,7 +815,7 @@ async function start() {
     $('backend').disabled = true;
     $('stop').disabled = $('calibrate').disabled = $('record').disabled = false;
     notice(
-      $('backend').value === 'mediapipe'
+      $('backend').value === 'v26'
         ? 'Trained YOLOv26 preview selected. Camera images remain on this computer; the temporary provider is active until the checkpoint is connected.'
         : $('backend').value === 'hybrid'
           ? 'Hybrid selected: live controls use the temporary preview provider; YOLO box assistance runs only on sampled Small visible fingertips SOP 2 frames.'

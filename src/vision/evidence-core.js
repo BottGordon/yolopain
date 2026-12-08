@@ -363,7 +363,7 @@ export function analyzeEvidence(run) {
     smallHandReferenceHands = smallHandRatios.filter(
       (ratio) => ratio <= run.metadata.protocol.smallPalmWidthRatio,
     ).length,
-    isMediaPipe = String(run.metadata.detector?.backend || '')
+    isTemporaryPreviewProvider = String(run.metadata.detector?.backend || '')
       .toLowerCase()
       .includes('mediapipe'),
     isVanilla = String(run.metadata.detector?.backend || '')
@@ -501,7 +501,7 @@ export function analyzeEvidence(run) {
           ]
         : []),
       'YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
-      ...(isMediaPipe
+      ...(isTemporaryPreviewProvider
         ? [
             'The temporary preview provider is not the trained YOLOv26 model; its measurements are not YOLOv26 results.',
             'The temporary preview provider uses VIDEO mode with temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
