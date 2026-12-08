@@ -48,7 +48,7 @@ export function initResearchDashboard(api) {
     knownChecks = [],
     knownReviews = [],
     nextAction = () => show('play');
-  header.innerHTML = `<div class="workspaceBrand"><a href="#play">HOVERLINE <small>RESEARCH STUDIO</small></a><div class="workspaceStatus"><strong>Trained YOLOv26 Model</strong><span id="workspaceBackend">Preview provider: not started</span><button id="workspaceSetup" class="quietButton">Camera setup</button></div></div><nav class="workspaceNav" aria-label="Workspace">${Object.entries(
+  header.innerHTML = `<div class="workspaceBrand"><a href="#play">HOVERLINE <small>RESEARCH STUDIO</small></a><div class="workspaceStatus"><strong>Trained YOLOv26 Model</strong><button id="workspaceSetup" class="quietButton">Camera setup</button></div></div><nav class="workspaceNav" aria-label="Workspace">${Object.entries(
     labels,
   )
     .map(
@@ -72,8 +72,16 @@ export function initResearchDashboard(api) {
     main.append(panel);
   }
   panels.play.innerHTML = `<div class="playHeading"><p class="eyebrow">READY TO RACE</p><h1>Drive with your hands.</h1><p id="playNextStep">Choose your pilot and track. Calibration starts before the race.</p></div><div id="playCameraSlot"></div><button class="textButton" data-go="overview">Open research dashboard →</button>`;
+  const gameShell = $('gameShell');
+  const fullscreenToggle = el('button', '⛶ Full screen', 'gameFullscreenToggle');
+  fullscreenToggle.id = 'gameFullscreenToggle';
+  fullscreenToggle.type = 'button';
+  fullscreenToggle.setAttribute('aria-label', 'Enter game full screen');
+  gameShell.append(fullscreenToggle);
+  let handAction = '',
+    handActionUntil = 0;
   const dock = el('section', null, 'cameraDock');
-  dock.innerHTML = `<div class="cameraDockHeading"><strong id="cameraReady">Starting camera…</strong><span id="cameraModeLabel" class="cameraModeLabel">Trained YOLOv26 preview (temporary provider)</span></div>`;
+  dock.innerHTML = `<div class="cameraDockHeading"><strong id="cameraReady">Starting camera…</strong><span id="handControlDisplay" class="handControlDisplay" aria-live="polite">Controls off</span></div>`;
   dock.append(sources.views);
   // Keep the live media element visible under the transparent hand overlay.
   // Chromium can throttle fully clipped/occluded video and trigger the fresh-hand
@@ -97,6 +105,22 @@ export function initResearchDashboard(api) {
   cameraError.hidden = true;
   dock.append(cameraError);
   $('playCameraSlot').append(dock);
+  fullscreenToggle.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement === gameShell) await document.exitFullscreen();
+      else await gameShell.requestFullscreen();
+    } catch (error) {
+      setText('playNextStep', 'Full screen could not open: ' + error.message);
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const active = document.fullscreenElement === gameShell;
+    fullscreenToggle.textContent = active ? '× Exit full screen' : '⛶ Full screen';
+    fullscreenToggle.setAttribute('aria-label', active ? 'Exit game full screen' : 'Enter game full screen');
+    if (active) gameShell.insertBefore(dock, $('gameFrame'));
+    else if (['play', 'tests'].includes(view)) $(view === 'play' ? 'playCameraSlot' : 'testCameraSlot').append(dock);
+    if (api.state().running) void $('video').play().catch(() => {});
+  });
   const setupDialog = el('dialog', null, 'workspaceDialog');
   setupDialog.id = 'workspaceSetupDialog';
   setupDialog.innerHTML =
@@ -346,28 +370,7 @@ export function initResearchDashboard(api) {
       approved = knownReviews.filter((r) => r.status === 'approved').length,
       rejected = knownReviews.filter((r) => r.status === 'rejected').length,
       held = s.lastResult?.heldPoints || 0,
-      fresh = s.lastResult?.hands?.filter((h) => h.palm.state === 'detected').length || 0,
-      selectedV26Preview = $('backend').value === 'v26',
-      runtimeIsTemporaryPreview = s.running
-        ? String(s.detector?.backend || '').toLowerCase().includes('mediapipe')
-        : selectedV26Preview,
-      checkpointActive = s.running && !runtimeIsTemporaryPreview && !!s.detector?.checkpoint;
-    setText(
-      'workspaceBackend',
-      runtimeIsTemporaryPreview
-        ? 'Temporary preview provider (not trained YOLOv26 results)'
-        : checkpointActive
-          ? 'Preview provider: connected YOLOv26 checkpoint'
-          : 'Preview provider: YOLOv26 checkpoint not connected',
-    );
-    setText(
-      'cameraModeLabel',
-      runtimeIsTemporaryPreview
-        ? 'Trained YOLOv26 preview (temporary provider)'
-        : checkpointActive
-          ? 'YOLOv26 checkpoint'
-          : 'YOLOv26 target · no checkpoint',
-    );
+      fresh = s.lastResult?.hands?.filter((h) => h.palm.state === 'detected').length || 0;
     setText(
       'cameraReady',
       !s.running
@@ -444,6 +447,34 @@ export function initResearchDashboard(api) {
   return {
     show,
     sync,
+    updateHandControl(command) {
+      const display = $('handControlDisplay');
+      if (!command.enabled) {
+        handAction = '';
+        display.textContent = 'Controls off';
+        return;
+      }
+      if (!command.trackingValid) {
+        handAction = '';
+        display.textContent = 'Tracking lost · braking';
+        return;
+      }
+      if (command.turbo || command.ability) {
+        handAction = command.turbo ? 'Turbo' : 'Pilot ability';
+        handActionUntil = Date.now() + 900;
+      }
+      if (Date.now() < handActionUntil) {
+        display.textContent = handAction;
+        return;
+      }
+      display.textContent = command.brake
+        ? 'Braking'
+        : command.drift
+          ? 'Drifting'
+          : Math.abs(command.steer) > 0.12
+            ? command.steer < 0 ? 'Steering left' : 'Steering right'
+            : command.throttle ? 'Accelerating' : 'Hands steady';
+    },
     handPointerActive: () =>
       $('handPointerToggle').checked &&
       view === 'play' &&
