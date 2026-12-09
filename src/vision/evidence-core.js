@@ -369,6 +369,7 @@ export function analyzeEvidence(run) {
     isVanilla = String(run.metadata.detector?.backend || '')
       .toLowerCase()
       .includes('vanilla yolov26'),
+    isP2Pose = /p2/i.test(String(run.metadata.detector?.architectureConfig || '')),
     results = {};
   for (const method of Object.keys(METHODS)) {
     const groups = Object.fromEntries(
@@ -494,10 +495,14 @@ export function analyzeEvidence(run) {
     results,
     limitations: [
       'One recording is descriptive evidence, not proof that an SOP is resolved for all users or conditions.',
-      'Smoothing, crop refinement and holding are prototype controls; they are not the paper’s proposed SOP interventions. Weighted coordinate loss, stride-4 P2, and occlusion-training changes are not implemented.',
+      isP2Pose
+        ? 'The selected hand-pose checkpoint declares a P2 architecture. This recording does not isolate P2’s contribution without a matched standard YOLOv26-Pose hand-model control. Smoothing, crop refinement and holding are separate prototype controls; the proposed weighted coordinate loss and occlusion-training changes are not implemented.'
+        : 'Smoothing, crop refinement and holding are prototype controls; they are not the paper’s proposed SOP interventions. Weighted coordinate loss, stride-4 P2, and occlusion-training changes are not implemented.',
       ...(!isVanilla
         ? [
-            'Small-hand ROI refinement requires an initial full-frame hand detection; it cannot recover a hand missed in that pass and is not the YOLO P2 path.',
+            isP2Pose
+              ? 'Small-hand ROI refinement requires an initial full-frame hand detection; it cannot recover a hand missed in that pass. It is separate from the selected model’s P2 architecture.'
+              : 'Small-hand ROI refinement requires an initial full-frame hand detection; it cannot recover a hand missed in that pass and is not the YOLO P2 path.',
           ]
         : []),
       'YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
