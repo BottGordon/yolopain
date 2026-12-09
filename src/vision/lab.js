@@ -130,6 +130,7 @@ const liveDetectorMetadata = () =>
 function updateSopIndicators(out, result) {
   const c = config(),
     crops = result?.crops?.length || 0,
+    p2PoseActive = running && /p2/i.test(String(detectorMetadata.architectureConfig || '')),
     hybridSelected = $('backend').value === 'hybrid',
     vanillaSelected = $('backend').value === 'vanilla',
     hybrid = hybridSop2Active(),
@@ -161,9 +162,9 @@ function updateSopIndicators(out, result) {
       : hybridFrame
         ? `YOLOv26 hand boxes guide preview crops; the full-frame preview is the paired baseline. ${proposals} YOLO box proposal(s), ${crops} crop pass(es). Not YOLO fingertip tracking or P2.`
         : evidence.active
-          ? `Paired full-frame and 640x640 crop-refined outputs: ${crops} pass(es) on this frame. This is not YOLO P2.`
+          ? `Paired full-frame and 640x640 crop-refined outputs: ${crops} pass(es) on this frame. The crop comparison is separate from ${p2PoseActive ? 'the active P2 model' : 'a P2 model'}.`
           : c.roi
-            ? 'Upscaled crops refine already-detected small hands. This adds inference time and is not YOLO P2.'
+            ? `Upscaled crops refine already-detected small hands. This adds inference time and is separate from ${p2PoseActive ? 'the active P2 model' : 'a P2 model'}.`
             : 'Enable the optional small-hand ROI upscaling proxy for live controls.';
   $('sop3State').textContent = !running
     ? 'Camera off'
@@ -181,6 +182,8 @@ function updateSopIndicators(out, result) {
       ? 'Trained YOLOv26 hand-box-assisted landmark preview (hybrid; not YOLO fingertip tracking or P2).'
         : hybridSelected
           ? 'Hybrid ready for SOP 2.'
+        : p2PoseActive
+          ? 'Trained YOLOv26-Pose checkpoint with P2 is active.'
         : $('backend').value === 'v26'
           ? 'Target: Trained YOLOv26-Pose · temporary preview active (not trained-model results).'
           : running
