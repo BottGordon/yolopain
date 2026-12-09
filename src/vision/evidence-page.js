@@ -135,6 +135,8 @@ function renderResults() {
   const r = report.results,
     reviewCount = report.reviewedFrames,
     source = String(run.metadata.detector?.backend || 'Unknown backend');
+  const architectureConfig = String(run.metadata.detector?.architectureConfig || ''),
+    p2Pose = /p2/i.test(architectureConfig);
   const hybrid = source.toLowerCase().includes('hand-box-assisted'),
     vanilla = source.toLowerCase().includes('vanilla yolov26'),
     isV26Preview = !hybrid && source.toLowerCase().includes('mediapipe'),
@@ -144,8 +146,8 @@ function renderResults() {
         ? 'Full-frame temporary preview baseline'
         : isV26Preview
           ? 'Raw full-frame temporary preview'
-          : /pose/i.test(String(run.metadata.detector?.architectureConfig || ''))
-            ? 'Hand model · raw full-frame YOLOv26-Pose'
+        : /pose/i.test(architectureConfig)
+          ? `Hand model · raw full-frame YOLOv26-Pose${p2Pose ? ' with P2' : ''}`
             : 'Raw full-frame ' + source,
     displaySource = vanilla
       ? 'Generic pretrained YOLOv26 · whole-person boxes only'
@@ -153,14 +155,16 @@ function renderResults() {
         ? 'Hybrid · YOLOv26 hand boxes + temporary preview landmarks'
         : isV26Preview
           ? 'Trained YOLOv26 Model · temporary preview provider'
-          : '21-point hand model · ' + source,
+          : `21-point hand model${p2Pose ? ' · YOLOv26 P2' : ''} · ${source}`,
     cropMethod = vanilla
       ? 'No hand-keypoint output'
       : hybrid
-        ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
+        ? 'YOLOv26 hand-box-assisted preview crops (separate from P2)'
         : isV26Preview
-          ? 'Trained YOLOv26 small-hand ROI upscaling preview (not P2)'
-          : 'crop refinement only';
+          ? 'Trained YOLOv26 small-hand ROI upscaling preview (separate from P2)'
+          : p2Pose
+            ? 'Crop refinement only (separate from model P2)'
+            : 'crop refinement only';
   $('modelBadge').textContent = displaySource;
   $('modelBadge').dataset.kind = vanilla
     ? 'vanilla'
