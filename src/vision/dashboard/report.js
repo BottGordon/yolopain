@@ -152,13 +152,17 @@ export function buildEvidencePdf(report) {
     m = report.metadata,
     capability = report.capabilityComparison,
     backendName = String(m.detector?.backend || ''),
+    architectureConfig = String(m.detector?.architectureConfig || ''),
+    p2Pose = /p2/i.test(architectureConfig),
     hybrid = backendName.toLowerCase().includes('hand-box-assisted'),
     vanilla = backendName.toLowerCase().includes('vanilla yolov26'),
     backend = vanilla
       ? 'Pretrained YOLOv26 person-box detector'
       : hybrid
         ? 'YOLOv26 hand-box-assisted preview landmarks'
-        : backendName.toLowerCase().includes('mediapipe')
+        : p2Pose
+          ? 'YOLOv26 hand-pose checkpoint with P2'
+          : backendName.toLowerCase().includes('mediapipe')
           ? 'Temporary preview provider · trained YOLOv26 integration pending'
           : backendName || 'Unknown provider',
     baselineLabel = vanilla
@@ -167,8 +171,8 @@ export function buildEvidencePdf(report) {
         ? 'Full-frame temporary preview baseline'
         : backend.toLowerCase().includes('mediapipe')
           ? 'Raw full-frame temporary preview'
-          : /pose/i.test(String(m.detector?.architectureConfig || ''))
-            ? 'Hand model · raw full-frame YOLOv26-Pose'
+        : /pose/i.test(architectureConfig)
+          ? `Hand model · raw full-frame YOLOv26-Pose${p2Pose ? ' with P2' : ''}`
             : 'Raw full-frame ' + backend,
     cropMethod = vanilla
       ? 'No hand-keypoint output'
@@ -176,7 +180,9 @@ export function buildEvidencePdf(report) {
         ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
         : backend.toLowerCase().includes('mediapipe')
           ? 'Trained YOLOv26 small-hand ROI upscaling preview (not P2)'
-          : 'Crop refinement only';
+          : p2Pose
+            ? 'Crop refinement only (separate from model P2)'
+            : 'Crop refinement only';
   pdf.pageStart('SOP measurement report');
   pdf.paragraph(
     capability
@@ -196,6 +202,7 @@ export function buildEvidencePdf(report) {
     [vanilla ? 'Control output' : 'Within-provider reference', baselineLabel],
     ['Runtime provider', backend],
     ['Runtime asset/checkpoint', m.detector?.checkpoint || 'No YOLOv26 checkpoint connected'],
+    ['Architecture config', architectureConfig || 'Not reported'],
     ['Captured frames', report.recordedFrames],
     ['Reviewed photos', `${report.reviewedFrames} of ${report.referencePhotos}`],
     ['Visible reference points', r.raw.accuracy.all.visibleReferencePoints],
@@ -257,7 +264,9 @@ export function buildEvidencePdf(report) {
       { bold: true, color: colors.blue },
     );
   pdf.paragraph(
-    'Evaluated features are prototype output smoothing, extra crop inference and bounded coordinate holding. The paper’s weighted coordinate loss, stride-4 P2 path and occlusion-training proposal are not implemented.',
+    p2Pose
+      ? 'The selected checkpoint includes a P2 pose path. This recording measures the selected model against manual references; it does not isolate P2’s contribution without a matched standard YOLOv26-Pose hand-model control. Smoothing, crop refinement and coordinate holding remain separate processing comparisons; the proposed weighted coordinate loss and occlusion training are not implemented.'
+      : 'Evaluated features are prototype output smoothing, extra crop inference and bounded coordinate holding. The paper’s weighted coordinate loss, stride-4 P2 path and occlusion-training proposal are not implemented.',
   );
   pdf.pageStart('SOP 1 - palm/finger localization');
   pdf.paragraph(
@@ -378,8 +387,8 @@ export function buildEvidencePdf(report) {
     vanilla
       ? 'This detector returns whole-person boxes only and has no hand-keypoint head. No hand ROI crop is performed or evaluated in this run.'
       : hybrid
-        ? 'YOLO box proposals and crop-inclusive timings are recorded only on sampled SOP 2 frames. A proposal is not proof of correct localization, and a crop pass is not proof of successful landmark detection. A completely missed hand may remain missed. This is not YOLO P2, a learned loss, or an occlusion-training change.'
-        : 'The crop needs an initial full-frame hand detection. A completely missed hand may remain missed. These results evaluate an inference-time crop proxy, not YOLO P2, a learned loss, or an occlusion-training change.',
+        ? `YOLO box proposals and crop-inclusive timings are recorded only on sampled SOP 2 frames. A proposal is not proof of correct localization, and a crop pass is not proof of successful landmark detection. A completely missed hand may remain missed. The crop is separate from the model's P2 architecture.`
+        : `The crop needs an initial full-frame hand detection. A completely missed hand may remain missed. These results evaluate an inference-time crop proxy, separate from ${p2Pose ? 'the selected model’s P2 architecture' : 'a YOLO P2 architecture'}.`,
   );
   pdf.pageStart('SOP 3 - occlusion and self-occlusion');
   pdf.paragraph(
