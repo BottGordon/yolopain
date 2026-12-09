@@ -12,6 +12,7 @@ const labels = {
   tests: 'SOP Tests',
   results: 'Results',
 };
+const navLabels = { play: labels.play, tests: labels.tests, results: labels.results };
 export function initResearchDashboard(api) {
   const db = new DashboardStore(),
     main = document.querySelector('body > main'),
@@ -49,7 +50,7 @@ export function initResearchDashboard(api) {
     knownReviews = [],
     nextAction = () => show('play');
   header.innerHTML = `<div class="workspaceBrand"><a href="#play">HOVERLINE <small>RESEARCH STUDIO</small></a><div class="workspaceStatus"><strong>Trained YOLOv26 Model</strong><button id="workspaceSetup" class="quietButton">Camera setup</button></div></div><nav class="workspaceNav" aria-label="Workspace">${Object.entries(
-    labels,
+    navLabels,
   )
     .map(
       ([key, label]) =>
