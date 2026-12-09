@@ -2,17 +2,13 @@ import '../../styles/dashboard.css';
 import { DashboardStore } from './data.js';
 import { DatasetPanel } from './dataset.js';
 import { TrainingPanel } from './training.js';
-import { $, el, details, setText, shortDate } from './ui.js';
+import { $, el, details, setText } from './ui.js';
 
 const labels = {
   play: 'Game',
-  overview: 'Overview',
-  dataset: 'Dataset',
-  training: 'Training',
   tests: 'SOP Tests',
   results: 'Results',
 };
-const navLabels = { play: labels.play, tests: labels.tests, results: labels.results };
 export function initResearchDashboard(api) {
   const db = new DashboardStore(),
     main = document.querySelector('body > main'),
@@ -45,12 +41,9 @@ export function initResearchDashboard(api) {
   let view = 'play',
     preparing = false,
     prepTimer = null,
-    lastSync = 0,
-    knownChecks = [],
-    knownReviews = [],
-    nextAction = () => show('play');
+    lastSync = 0;
   header.innerHTML = `<div class="workspaceBrand"><a href="#play">HOVERLINE <small>RESEARCH STUDIO</small></a><div class="workspaceStatus"><strong>Trained YOLOv26 Model</strong><button id="workspaceSetup" class="quietButton">Camera setup</button></div></div><nav class="workspaceNav" aria-label="Workspace">${Object.entries(
-    navLabels,
+    labels,
   )
     .map(
       ([key, label]) =>
@@ -72,7 +65,7 @@ export function initResearchDashboard(api) {
     panels[key] = panel;
     main.append(panel);
   }
-  panels.play.innerHTML = `<div class="playHeading"><p class="eyebrow">READY TO RACE</p><h1>Drive with your hands.</h1><p id="playNextStep">Choose your pilot and track. Calibration starts before the race.</p></div><div id="playCameraSlot"></div><button class="textButton" data-go="overview">Open research dashboard →</button>`;
+  panels.play.innerHTML = `<div class="playHeading"><p class="eyebrow">READY TO RACE</p><h1>Drive with your hands.</h1><p id="playNextStep">Choose your pilot and track. Calibration starts before the race.</p></div><div id="playCameraSlot"></div>`;
   const gameShell = $('gameShell');
   const fullscreenToggle = el('button', '⛶ Full screen', 'gameFullscreenToggle');
   fullscreenToggle.id = 'gameFullscreenToggle';
@@ -100,18 +93,107 @@ export function initResearchDashboard(api) {
     start,
     stop,
   );
+  const compareButton = el('button', 'Compare models', 'quietButton');
+  compareButton.id = 'compareModels';
+  compareButton.type = 'button';
+  cameraFooter.append(compareButton);
   dock.append(cameraFooter);
   const cameraError = el('p', null, 'cameraError');
   cameraError.id = 'cameraError';
   cameraError.hidden = true;
   dock.append(cameraError);
   $('playCameraSlot').append(dock);
+  const comparisonDialog = el('dialog', null, 'workspaceDialog modelComparisonDialog');
+  comparisonDialog.id = 'modelComparisonDialog';
+  comparisonDialog.innerHTML = `<div class="dialogHeading"><h2>Live model comparison</h2><button id="closeModelComparison" type="button" aria-label="Close model comparison">×</button></div><div class="modelComparisonGrid"><section><h3>Trained YOLOv26 hand-pose · gameplay</h3><canvas id="trainedComparisonCanvas" width="640" height="480"></canvas><p id="trainedComparisonStatus" role="status">Waiting for camera frames.</p></section><section><h3>Plain YOLOv26-Pose · COCO baseline</h3><canvas id="plainComparisonCanvas" width="640" height="480"></canvas><p id="plainComparisonStatus" role="status">Waiting for camera frames.</p></section></div><p class="comparisonFootnote">Both panels use the same camera frame. The trained 21-point hand model drives the game; the plain 17-point body-pose model is shown for comparison only.</p>`;
+  document.body.append(comparisonDialog);
+  const publishComparisonState = (enabled) =>
+    document.dispatchEvent(new CustomEvent('hoverline:model-comparison', { detail: { enabled } }));
+  compareButton.onclick = () => {
+    comparisonDialog.showModal();
+    $('trainedComparisonStatus').textContent = 'Waiting for the next trained-model frame.';
+    $('plainComparisonStatus').textContent = 'Waiting for the next baseline frame.';
+    publishComparisonState(true);
+  };
+  $('closeModelComparison').onclick = () => comparisonDialog.close();
+  comparisonDialog.addEventListener('close', () => publishComparisonState(false));
+  let latestComparisonId = -1,
+    comparisonRenderId = { trained: 0, plain: 0 };
+  const drawComparisonSide = async ({ detail }) => {
+    if (!comparisonDialog.open || !detail?.frame || !Number.isInteger(detail.id)) return;
+    if (detail.id < latestComparisonId) return;
+    if (detail.id > latestComparisonId) {
+      latestComparisonId = detail.id;
+      $('trainedComparisonStatus').textContent = 'Waiting for trained-model output…';
+      $('plainComparisonStatus').textContent = 'Waiting for baseline output…';
+    }
+    const side = detail.side,
+      trained = side === 'trained',
+      canvas = $(trained ? 'trainedComparisonCanvas' : 'plainComparisonCanvas'),
+      status = $(trained ? 'trainedComparisonStatus' : 'plainComparisonStatus');
+    if (detail.error) {
+      status.textContent = detail.error;
+      return;
+    }
+    if (!detail.result) return;
+    const renderId = ++comparisonRenderId[side],
+      bitmap = await createImageBitmap(detail.frame);
+    if (
+      !comparisonDialog.open ||
+      detail.id !== latestComparisonId ||
+      renderId !== comparisonRenderId[side]
+    ) {
+      bitmap.close();
+      return;
+    }
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const items = trained ? detail.result.raw || [] : detail.result.persons || [],
+      links = trained
+        ? [[0, 1],[1, 2],[2, 3],[3, 4],[0, 5],[5, 6],[6, 7],[7, 8],[5, 9],[9, 10],[10, 11],[11, 12],[9, 13],[13, 14],[14, 15],[15, 16],[13, 17],[0, 17],[17, 18],[18, 19],[19, 20]]
+        : [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]],
+      color = trained ? '#5feaff' : '#ffc968',
+      width = canvas.width,
+      height = canvas.height;
+    context.lineWidth = Math.max(2, width / 320);
+    context.strokeStyle = color;
+    context.fillStyle = color;
+    for (const item of items) {
+      const box = item.box;
+      if (box?.length === 4) {
+        const [x, y, w, h] = box;
+        context.strokeRect((x - w / 2) * width, (y - h / 2) * height, w * width, h * height);
+      }
+      const points = item.points || [];
+      for (const [a, b] of links) {
+        const first = points[a], second = points[b];
+        if (!first || !second || (first.confidence ?? 1) < 0.2 || (second.confidence ?? 1) < 0.2) continue;
+        context.beginPath();
+        context.moveTo(first.x * width, first.y * height);
+        context.lineTo(second.x * width, second.y * height);
+        context.stroke();
+      }
+      for (const point of points) {
+        if ((point.confidence ?? 1) < 0.2) continue;
+        context.beginPath();
+        context.arc(point.x * width, point.y * height, Math.max(2, width / 180), 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+    status.textContent = trained
+      ? `${items.length} hand detection(s) · ${Number(detail.result.detectorMs || 0).toFixed(0)} ms`
+      : `${items.length} person pose(s) · ${detail.result.backend}`;
+  };
+  document.addEventListener('hoverline:model-comparison-frame', drawComparisonSide);
   fullscreenToggle.addEventListener('click', async () => {
     try {
       if (document.fullscreenElement === gameShell) await document.exitFullscreen();
       else await gameShell.requestFullscreen();
     } catch (error) {
-      setText('playNextStep', 'Full screen could not open: ' + error.message);
+      fullscreenToggle.title = 'Full screen could not open: ' + error.message;
     }
   });
   document.addEventListener('fullscreenchange', () => {
@@ -134,17 +216,34 @@ export function initResearchDashboard(api) {
   document.body.append(setupDialog);
   $('workspaceSetup').onclick = () => setupDialog.showModal();
   $('closeWorkspaceSetup').onclick = () => setupDialog.close();
-  panels.overview.innerHTML = `<div class="workspaceHeading"><p class="eyebrow">YOUR RESEARCH, ONE STEP AT A TIME</p><h1>What’s next?</h1></div><section class="nextStepCard"><span class="stepNumber">NEXT STEP</span><h2 id="nextStepTitle">Collect your first photos.</h2><p id="nextStepHelp">Play a race. Your camera photos will appear in Dataset.</p><button id="nextStepButton" class="primary">Play & collect</button></section><div class="overviewStats"><article><strong id="overviewPhotos">0</strong><span>Collected photos</span></article><article><strong id="overviewReviewed">0</strong><span>Approved photos</span></article><article><strong id="overviewChecks">0</strong><span>Saved SOP checks</span></article></div><div class="taskCards"><button data-go="play"><b>01 · Collect</b><strong>Play a race</strong><span>Photos save as you drive.</span></button><button data-go="dataset"><b>02 · Prepare</b><strong>Review your photos</strong><span>Check and correct the training labels.</span></button><button data-go="tests"><b>03 · Measure</b><strong>Test an SOP</strong><span>Record, review, and compare.</span></button></div><section class="recentChecks"><div class="sectionHeading"><h2>Recent checks</h2><button data-go="results" class="textButton">See all results →</button></div><div id="recentChecksList"></div></section>`;
-  panels.dataset.innerHTML =
-    '<div class="workspaceHeading"><p class="eyebrow">TRAINING DATA</p><h1>Your photo library.</h1><p>Open a photo, check the hand labels, then approve or reject it.</p></div><div id="datasetWorkspace"></div>';
+  function toolDialog(id, title) {
+    const dialog = el('dialog', null, 'workspaceDialog');
+    dialog.id = id + 'Dialog';
+    const heading = el('div', null, 'dialogHeading');
+    const close = el('button', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close ' + title);
+    close.onclick = () => dialog.close();
+    heading.append(el('h2', title), close);
+    const content = el('div');
+    content.id = id + 'Workspace';
+    dialog.append(heading, content);
+    document.body.append(dialog);
+    return dialog;
+  }
+  const datasetDialog = toolDialog('dataset', 'Photo review');
+  const trainingDialog = toolDialog('training', 'YOLOv26 model and logs');
   const rawTraining = sources.training;
   rawTraining.querySelector('h2').textContent = 'Photo collection';
   rawTraining.querySelectorAll('p:not(#dataStatus)').forEach((n) => n.remove());
   rawTraining.querySelector('details')?.classList.add('workspaceDetails');
   $('exportDataset').textContent = 'Back up original photos';
-  panels.dataset.append(details('Collection & original backup', rawTraining));
-  panels.training.innerHTML =
-    '<div class="workspaceHeading"><p class="eyebrow">TRAINED YOLOv26 MODEL</p><h1>Trained YOLOv26 Model</h1><p>This is the target model for the game. A temporary provider supplies preview landmarks until a compatible trained YOLOv26-Pose checkpoint is connected.</p></div><div id="trainingWorkspace"></div>';
+  datasetDialog.append(details('Collection & original backup', rawTraining));
+  const photoReview = el('button', 'Review gameplay photos', 'quietButton');
+  photoReview.id = 'openPhotoReview';
+  const modelTools = el('button', 'Manage model and logs', 'quietButton');
+  modelTools.id = 'openModelTools';
+  setupDialog.append(photoReview, modelTools);
   panels.tests.innerHTML = `<div class="workspaceHeading"><p class="eyebrow">TRAINED YOLOv26 MODEL · SOP CHECKS</p><h1>Review the three research problems.</h1><p>These checks capture situations related to each paper SOP. The comparisons measure prototype controls, not the proposed YOLOv26 training changes.</p></div><div class="scenarioCards">${[
     ['stationary', '1', 'Palm/finger localization', 'Keep visible hands steady for reference review.'],
     ['small', '2', 'Small visible fingertips', 'Keep fingertips visible as hands appear smaller.'],
@@ -180,8 +279,18 @@ export function initResearchDashboard(api) {
     $('evidenceWorkspaceFrame').style.visibility = 'visible';
     $('resultsLoading').hidden = true;
   });
-  const dataset = new DatasetPanel($('datasetWorkspace'), api, db, () => void refresh());
+  const dataset = new DatasetPanel($('datasetWorkspace'), api, db, () => sync(true));
   const training = new TrainingPanel($('trainingWorkspace'), api, db);
+  photoReview.onclick = () => {
+    setupDialog.close();
+    datasetDialog.showModal();
+    void dataset.refresh();
+  };
+  modelTools.onclick = () => {
+    setupDialog.close();
+    trainingDialog.showModal();
+    void training.refresh();
+  };
   function postGame(active) {
     $('gameFrame').contentWindow?.postMessage(
       { type: 'hoverline:workspace-visibility', active },
@@ -216,7 +325,7 @@ export function initResearchDashboard(api) {
       );
     if (['play', 'tests'].includes(key)) {
       const slot = $(key === 'play' ? 'playCameraSlot' : 'testCameraSlot');
-      if (dock.parentElement !== slot) {
+      if (document.fullscreenElement !== gameShell && dock.parentElement !== slot) {
         slot.append(dock);
         // Moving a media element can suspend playback. Keep the existing stream
         // playing after the camera dock changes screens.
@@ -227,9 +336,6 @@ export function initResearchDashboard(api) {
       }
     }
     postGame(key === 'play');
-    if (key === 'dataset') void dataset.refresh();
-    if (key === 'training') void training.refresh();
-    if (key === 'overview') void refresh();
     if (key === 'results') {
       const frame = $('evidenceWorkspaceFrame'),
         url = new URL('./evidence.html', location.href);
@@ -302,10 +408,7 @@ export function initResearchDashboard(api) {
     const id = new URL(e.currentTarget.href).searchParams.get('trial');
     show('results', { trial: id });
   };
-  $('nextStepButton').onclick = () => nextAction();
   main.addEventListener('click', (e) => {
-    const go = e.target.closest('[data-go]');
-    if (go) show(go.dataset.go);
     const scenario = e.target.closest('[data-scenario]');
     if (scenario && !api.state().evidenceRecording && !preparing)
       chooseScenario(scenario.dataset.scenario);
@@ -320,7 +423,6 @@ export function initResearchDashboard(api) {
   });
   document.addEventListener('hoverline:evidence-saved', (e) => {
     $('evidenceWorkspaceFrame').dataset.stale = 'true';
-    void refresh();
     show('results', { force: true, trial: e.detail.id, section: 'review' });
   });
   addEventListener('message', (e) => {
@@ -334,42 +436,11 @@ export function initResearchDashboard(api) {
     if (e.data?.type === 'hoverline:evidence-height' && Number.isFinite(e.data.height))
       $('evidenceWorkspaceFrame').style.height =
         Math.max(650, Math.min(12000, e.data.height)) + 'px';
-    if (e.data?.type === 'hoverline:evidence-reviewed') void refresh();
   });
-  async function refresh() {
-    try {
-      const [reviews, checks] = await Promise.all([db.all('reviews'), api.evidenceStore.list()]);
-      knownReviews = reviews.filter((r) => api.collector.sessions.has(r.sessionId));
-      knownChecks = checks;
-      sync(true);
-      $('recentChecksList').replaceChildren();
-      if (!checks.length)
-        $('recentChecksList').append(
-          el('p', 'Your first saved check will appear here.', 'emptyHint'),
-        );
-      checks.slice(0, 3).forEach((check) => {
-        const b = el('button', null, 'recentCheck');
-        b.append(
-          el('strong', check.metadata.trialId),
-          el(
-            'span',
-            `SOP ${{ stationary: 1, small: 2, overlap: 3 }[check.metadata.scenario]} · ${shortDate(check.metadata.startedAt)} · ${check.frames.filter((f) => f.reference?.reviewed).length} photos reviewed`,
-          ),
-        );
-        b.onclick = () => show('results', { trial: check.id });
-        $('recentChecksList').append(b);
-      });
-    } catch (error) {
-      setText('nextStepHelp', 'Could not read saved research data: ' + error.message);
-    }
-  }
   function sync(force = false) {
     if (!force && performance.now() - lastSync < 200) return;
     lastSync = performance.now();
     const s = api.state(),
-      photos = [...api.collector.sessions.values()].reduce((n, row) => n + row.frameCount, 0),
-      approved = knownReviews.filter((r) => r.status === 'approved').length,
-      rejected = knownReviews.filter((r) => r.status === 'rejected').length,
       held = s.lastResult?.heldPoints || 0,
       fresh = s.lastResult?.hands?.filter((h) => h.palm.state === 'detected').length || 0;
     setText(
@@ -410,38 +481,7 @@ export function initResearchDashboard(api) {
       $('testStepRecord').classList.remove('active');
       $('testStepPrepare').classList.add('active');
     }
-    setText('overviewPhotos', photos);
-    setText('overviewReviewed', approved);
-    setText('overviewChecks', knownChecks.length);
-    let title = 'Collect your first photos.',
-      help = 'Play one race. Your photos will appear in Dataset.',
-      button = 'Play & collect',
-      action = () => show('play');
-    const awaiting = knownChecks.find((c) =>
-      c.frames.some((f) => f.image && !f.reference?.reviewed),
-    );
-    if (awaiting) {
-      title = 'Review your latest check.';
-      help = 'Mark the hand points on its source photos to measure position accuracy.';
-      button = 'Review check';
-      action = () => show('results', { trial: awaiting.id });
-    } else if (photos > approved + rejected) {
-      title = 'Check your collected photos.';
-      help = 'Open Dataset to correct labels and approve usable photos.';
-      button = 'Review photos';
-      action = () => show('dataset');
-    } else if (photos) {
-      title = 'Measure an SOP.';
-      help = 'Choose a guided check to compare the same frames with each feature on and off.';
-      button = 'Run a check';
-      action = () => show('tests');
-    }
-    setText('nextStepTitle', title);
-    setText('nextStepHelp', help);
-    setText('nextStepButton', button);
-    nextAction = action;
   }
-  void refresh();
   sync(true);
   const requested = location.hash.slice(1);
   if (labels[requested] && requested !== 'play') show(requested);

@@ -18,10 +18,7 @@ test('dashboard guides photo review, persists corrections, exports split labels 
       .locator('#video')
       .evaluate((video) => video.parentElement.contains(document.getElementById('enhCanvas'))),
   ).toBe(true);
-  await expect(page.locator('button[data-workspace]')).toHaveCount(6);
-  await page.locator('button[data-workspace="overview"]').click();
-  await expect(page.locator('#nextStepTitle')).toHaveText('Collect your first photos.');
-  await page.screenshot({ path: info.outputPath('overview-empty.png') });
+  await expect(page.locator('button[data-workspace]')).toHaveText(['Game', 'SOP Tests', 'Results']);
   await page.evaluate(async () => {
     const collector = HoverlineVisionLab.collector;
     await collector.ready;
@@ -68,7 +65,8 @@ test('dashboard guides photo review, persists corrections, exports split labels 
     }
     collector.notify();
   });
-  await page.locator('button[data-workspace="dataset"]').click();
+  await page.locator('#workspaceSetup').click();
+  await page.locator('#openPhotoReview').click();
   await page.locator('#datasetSession').selectOption('ui-synthetic-A');
   await expect(page.locator('.photoCard')).toHaveCount(3);
   await page.locator('.photoCard').first().click();
@@ -143,7 +141,8 @@ test('dashboard guides photo review, persists corrections, exports split labels 
   );
   await expect(page.locator('#datasetReadiness')).toContainText('Download ready');
   await page.reload();
-  await page.locator('button[data-workspace="dataset"]').click();
+  await page.locator('#workspaceSetup').click();
+  await page.locator('#openPhotoReview').click();
   await expect(page.locator('#datasetApprovedCount')).toHaveText('2 approved');
   await page.locator('#datasetSession').selectOption('ui-synthetic-A');
   await page.locator('#datasetFilter').selectOption('all');
@@ -151,7 +150,9 @@ test('dashboard guides photo review, persists corrections, exports split labels 
   await expect(page.locator('.photoCard [data-state="approved"]')).toHaveCount(1);
   await expect(page.locator('.photoCard [data-state="rejected"]')).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('dataset-desktop.png'), fullPage: true });
-  await page.locator('button[data-workspace="training"]').click();
+  await page.locator('#datasetDialog').getByRole('button', { name: 'Close Photo review' }).click();
+  await page.locator('#workspaceSetup').click();
+  await page.locator('#openModelTools').click();
   await page.locator('#importTrainingLog').setInputFiles({
     name: 'results.csv',
     mimeType: 'text/csv',
@@ -173,8 +174,9 @@ test('dashboard guides photo review, persists corrections, exports split labels 
   await expect(page.locator('#trainingLogStatus')).toContainText('epoch column is missing');
   await expect(page.locator('#lastTrainingEpoch')).toHaveText('3');
   await page.screenshot({ path: info.outputPath('training-desktop.png'), fullPage: true });
+  await page.locator('#trainingDialog').getByRole('button', { name: 'Close YOLOv26 model and logs' }).click();
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const view of ['overview', 'dataset', 'training', 'tests', 'results']) {
+  for (const view of ['play', 'tests', 'results']) {
     await page.locator(`button[data-workspace="${view}"]`).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

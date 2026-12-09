@@ -69,7 +69,7 @@ body.workspace .workspaceBrand {
   color: #dcf8ff;
   background: #102237;
 }
-body.workspace #gameShell {
+body.workspace #gameShell:not(:fullscreen) {
   top: var(--workspace-top);
 }
 body.workspace[data-workspace='play'] main {
@@ -252,9 +252,6 @@ body.workspace[data-workspace='play'] #gameFullscreenToggle {
   height: 174px;
   aspect-ratio: auto;
 }
-#gameShell:fullscreen .cameraDock .views article:last-child > p {
-  display: none;
-}
 #gameShell:fullscreen .cameraFooter {
   grid-column: 2;
   grid-row: 2;
@@ -370,6 +367,45 @@ body.workspace[data-workspace='play'] #gameFullscreenToggle {
 }
 .workspaceDialog #notice {
   margin: 0;
+}
+.modelComparisonDialog {
+  width: min(1180px, 96vw);
+}
+.modelComparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.modelComparisonGrid section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #29465e;
+  border-radius: 9px;
+  background: #0e1d2d;
+}
+.modelComparisonGrid h3 {
+  min-height: 40px;
+  margin: 0 0 10px;
+  color: #d7f4ff;
+  font-size: 15px;
+}
+.modelComparisonGrid canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: #050a10;
+}
+.modelComparisonGrid p,
+.comparisonFootnote {
+  min-height: 20px;
+  margin: 10px 0 0;
+  color: #a7bed1;
+  font-size: 12px;
+}
+.comparisonFootnote {
+  line-height: 1.5;
 }
 .nextStepCard {
   border: 1px solid #3e788d;
@@ -860,7 +896,10 @@ body.workspace[data-workspace='play'] #gameFullscreenToggle {
   }
 }
 @media (max-width: 850px) {
-  body.workspace[data-workspace='play'] #gameShell {
+  .modelComparisonGrid {
+    grid-template-columns: 1fr;
+  }
+  body.workspace[data-workspace='play'] #gameShell:not(:fullscreen) {
     top: var(--workspace-top);
     height: 65vh;
     position: sticky;

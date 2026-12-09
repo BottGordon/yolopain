@@ -2,8 +2,6 @@
 
 Open the Hoverline folder in VS Code. In its terminal run `npm install`, then `npm run dev`. Open **http://127.0.0.1:5173** and allow the camera.
 
-If you feel lost, select **Overview**. It shows one next step.
-
 ## Play and collect
 
 1. In **Game**, choose your pilot and track.
@@ -13,7 +11,7 @@ If you feel lost, select **Overview**. It shows one next step.
 
 ## Prepare training photos
 
-1. Select **Dataset** and open a photo thumbnail.
+1. Open **Camera setup → Review gameplay photos** and open a photo thumbnail.
 2. Correct its hand count, points and box. Check visibility.
 3. Confirm your review, then choose **Approve & next** or **Reject photo**.
 4. Open **Prepare a training dataset**. Assign different participants to Training and Validation, then download the ready dataset. Every session from one participant stays together.
@@ -32,9 +30,9 @@ If you feel lost, select **Overview**. It shows one next step.
 Ask the person who trained it for **best.pt** (or **last.pt**) and **results.csv**.
 
 1. Install Python 3.11 or 3.12. Open **Start-YOLO.cmd** and let setup finish. Leave the terminal open. On macOS/Linux use `npm run yolo`.
-2. In **Training**, select **Check connection → Choose best.pt**. **Use this model** runs its 21 hand landmarks; **Use hand boxes + MediaPipe** uses its hand boxes to propose crops while MediaPipe supplies landmarks.
+2. In **Camera setup → Manage model and logs**, select **Check connection → Choose best.pt** if no compatible checkpoint is already connected. **Use this model** makes its 21 hand landmarks drive gameplay.
 3. Import **results.csv** to view the actual training history.
 
-The research page defaults to the connected 21-landmark YOLOv26-Pose hand checkpoint. The paired capability control is the generic `yolo26n.pt` COCO detector: it returns whole-person boxes and no hand/fingertip landmarks. Its hand PCK is not applicable; do not describe it as an untrained model. The saved-check workflow applies it to the same source photos used by the hand model. The optional MediaPipe route is only a temporary preview; reports name the runtime provider so its measurements are not mistaken for YOLO results. The optional hybrid route is explicitly labeled YOLOv26 hand-box-assisted MediaPipe; it is not YOLO fingertip tracking or P2. To limit lag, YOLO box assistance is requested only for sampled photos in the **Small visible fingertips** SOP 2 check; live controls and other evidence scenarios remain MediaPipe-only. Hybrid reports distinguish YOLO box proposals from crop attempts and successful landmark scoring.
+The Game workspace uses the trained 21-keypoint YOLOv26 hand-pose checkpoint. **Compare models** opens a same-frame view of that checkpoint and plain `yolo26n-pose.pt`, the generic COCO body-pose model with 17 keypoints. The plain model is comparison-only and never drives gameplay; its body landmarks are not hand points and cannot be scored as hand-keypoint accuracy. Evidence reports identify the checkpoint and keep evaluation photos separate from gameplay training captures.
 
 Camera options and participant ID are inside **Camera setup**. Technical measurements are inside expandable sections. Leaving Game pauses an active race; return to Game and use its pause menu to continue.

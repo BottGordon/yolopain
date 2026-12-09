@@ -16,7 +16,6 @@ const paths = [
   ...(await files('scripts')),
   ...(await files('tests')),
   ...(await files('research')),
-  'public/vision/v26-worker.js',
   'vite.config.js',
   'playwright.config.js',
 ];

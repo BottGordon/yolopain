@@ -10,8 +10,5 @@ __pycache__/
 runs/
 *.pt
 backend/local_models/
+backend/.runtime-deps/
 research/results/
-
-# Recreated from the pinned @mediapipe/tasks-vision dependency during postinstall
-/public/vendor/v26/wasm/
-/public/vendor/v26/vision_bundle.js

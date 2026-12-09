@@ -1,25 +1,24 @@
 # Hoverline
 
-The complete editable Hoverline browser-game project, with the FM1 selection screens, original character artwork, animated Hoverline welcome and distinct pilot ships. The target hand-control system is the Trained YOLOv26 Model; MediaPipe temporarily supplies landmarks for the playable preview.
+The complete editable Hoverline browser-game project, with the FM1 selection screens, original character artwork, animated Hoverline welcome and distinct pilot ships. The trained YOLOv26 hand-pose checkpoint is the gameplay controller. Compare mode shows its output beside plain COCO YOLOv26-Pose on the same camera frame; the baseline never controls the game.
 
 ## Research dashboard
 
-Open **http://127.0.0.1:5173** and allow camera access. The **Game** tab opens the game and camera together. Use **Overview** whenever you are unsure what to do next.
+Open **http://127.0.0.1:5173** and allow camera access. The **Game** tab opens the game and camera together. Use **Full screen** to put the camera and current hand control above the race.
 
 | Tab       | What to do                                                                                                 |
 | --------- | ---------------------------------------------------------------------------------------------------------- |
 | Game      | Choose a pilot and track, calibrate both hands and race. The control guide stays below the game.           |
-| Overview  | See one next step and your saved photo/test counts.                                                        |
-| Dataset   | Open photo thumbnails, correct labels, approve or reject them, then export approved training data.         |
-| Training  | Connect a compatible `.pt` hand model or import its actual `results.csv` to view training metrics.         |
 | SOP Tests | Choose a scenario. A five-second preparation countdown starts a ten-second recording.                      |
 | Results   | Mark reference points, compare matched source photos, find saved tests, and download a PDF or defense ZIP. |
 
+**Camera setup** opens photo review and model tools. Run `Start-YOLO.cmd` or `npm run yolo`, then connect a verified 21-keypoint hand checkpoint if one is not already installed locally.
+
 Leaving Game pauses an active race. Each new race requires fresh calibration. If hand tracking is lost, show both palms again; a five-second countdown runs before the same race resumes.
 
-Gameplay photos collect automatically while racing. Labels need human review before training. Evaluation photos stay in their own collection. MediaPipe is the temporary preview provider, not the Trained YOLOv26 Model. No trained YOLOv26 checkpoint or participant findings are included. Current dashboard comparisons measure prototype processing controls and do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.
+Gameplay photos collect automatically while racing. Labels need human review before training. Evaluation photos stay in their own collection. The P3 checkpoint used in this working copy is stored locally under the ignored `backend/local_models/` directory and is not included in a fresh clone. Current dashboard comparisons measure prototype processing controls and do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.
 
-Start with [the short dashboard guide](research/DASHBOARD_GUIDE.md). Setup details are in [DEFENSE_SETUP.md](research/DEFENSE_SETUP.md), [GAMEPLAY_DATA.md](research/GAMEPLAY_DATA.md) and [SOP_EVIDENCE.md](research/SOP_EVIDENCE.md).
+Start with [the short dashboard guide](research/DASHBOARD_GUIDE.md). Data collection and evidence workflows are documented in [GAMEPLAY_DATA.md](research/GAMEPLAY_DATA.md) and [SOP_EVIDENCE.md](research/SOP_EVIDENCE.md).
 
 ## Start in VS Code
 
@@ -44,6 +43,22 @@ npm.cmd run dev
 ```
 
 Press **Ctrl + C** in the terminal to stop the development server.
+
+## Trained-model helper
+
+Open a second terminal and run `npm run yolo`. The helper loads the local 21-keypoint hand
+checkpoint from `backend/local_models/` and serves gameplay inference at `127.0.0.1:8000`.
+By default, the launcher creates a project-local Python environment and installs the pinned
+backend requirements. To use an existing CUDA-enabled Python environment, set its interpreter
+before starting the helper:
+
+```powershell
+$env:HOVERLINE_PYTHON = 'C:\path\to\cuda-python\python.exe'
+npm run yolo
+```
+
+That selected environment must already contain the backend requirements; the launcher does not
+install packages into an external environment.
 
 ## Where to edit
 

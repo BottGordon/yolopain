@@ -10,7 +10,7 @@ test('calibration gates each race and restart; gameplay images persist and expor
   await page.goto('/');
   await expect(page).toHaveURL(/research\.html/);
   await expect(page.locator('#gameShell')).toBeVisible();
-  await expect(page.locator('#rawCount')).toHaveText('42 detected');
+  await expect(page.locator('#rawCount')).toHaveText('42 raw landmarks');
   const app = page.frameLocator('#gameFrame');
   await app.locator('#landing [data-route="difficulty"]').click();
   await app.locator('#difficulty [data-route="tracks"]').click();
@@ -52,7 +52,7 @@ test('calibration gates each race and restart; gameplay images persist and expor
     expect(f.phase).toBe('racing');
     expect(f.groundTruth).toBe(false);
   }
-  await page.locator('button[data-workspace="overview"]').click();
+  await page.locator('button[data-workspace="tests"]').click();
   await game.waitForFunction(() => HoverlineDebug.G.phase === 'paused');
   await page.locator('button[data-workspace="play"]').click();
   expect(await game.evaluate(() => HoverlineDebug.G.phase)).toBe('paused');
@@ -81,8 +81,9 @@ test('calibration gates each race and restart; gameplay images persist and expor
   );
   await app.locator('#raceIntro').evaluate(() => window.FN1Race.pause());
   await page.waitForFunction(() => HoverlineVisionLab.collector.phase === 'paused');
-  await page.locator('button[data-workspace="dataset"]').click();
-  await page.locator('#datasetPanel > details > summary').click();
+  await page.locator('#workspaceSetup').click();
+  await page.locator('#openPhotoReview').click();
+  await page.locator('#datasetDialog > details > summary').click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#exportDataset').click(),

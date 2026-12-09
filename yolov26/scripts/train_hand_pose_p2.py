@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import torch
 import yaml
@@ -108,20 +109,25 @@ def main() -> None:
     if dataset.get("kpt_shape") != [21, 3]:
         raise ValueError("Dataset YAML must declare kpt_shape: [21, 3].")
 
-    target.train(
-        data=str(data),
-        epochs=args.epochs,
-        imgsz=args.imgsz,
-        batch=args.batch,
-        device=device,
-        workers=0,
-        project=str(ROOT / "runs"),
-        name="yolov26_hand_pose_p2",
-        pretrained=False,
-        resume=False,
-        patience=25,
-    )
-    print("Training finished. Select the resulting best.pt in Hoverline → Training to use the P2 model.")
+    # Ultralytics can rebuild a YAML-only model during trainer setup. Load
+    # the initialized P2 weights as a checkpoint so the trainer receives them.
+    with TemporaryDirectory(prefix="yolopain-p2-") as temp_dir:
+        initial_weights = Path(temp_dir) / "p2-warm-start.pt"
+        target.save(initial_weights)
+        YOLO(str(initial_weights), task="pose").train(
+            data=str(data),
+            epochs=args.epochs,
+            imgsz=args.imgsz,
+            batch=args.batch,
+            device=device,
+            workers=0,
+            project=str(ROOT / "runs"),
+            name="yolov26_hand_pose_p2",
+            pretrained=True,
+            resume=False,
+            patience=25,
+        )
+    print("Training finished. Select the resulting best.pt in Hoverline → Camera setup → Manage model and logs to use the P2 model.")
 
 
 if __name__ == "__main__":

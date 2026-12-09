@@ -12,8 +12,6 @@
     "test": "node scripts/test-unit.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write src tests scripts *.html *.js *.json *.md .vscode Hoverline.code-workspace",
-    "postinstall": "node scripts/setup-vision.mjs",
-    "vision:setup": "node scripts/setup-vision.mjs",
     "yolo": "node scripts/start-yolo.mjs",
     "vision:synthetic": "node scripts/verify-vision-synthetic.mjs"
   },
@@ -24,8 +22,5 @@
     "@playwright/test": "1.62.1",
     "prettier": "3.9.10",
     "vite": "8.3.5"
-  },
-  "dependencies": {
-    "@mediapipe/tasks-vision": "1.1.1"
   }
 }

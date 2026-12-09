@@ -65,12 +65,16 @@ class VanillaYoloAdapter:
         if not path.is_file():
             raise FileNotFoundError(f'Vanilla YOLOv26 checkpoint was not found: {path}')
         self.model = YOLO(str(path))
+        shape = self.model.model.yaml.get('kpt_shape', [])
+        if self.model.task != 'pose' or not shape or shape[0] != 17:
+            raise ValueError('The comparison model must be generic YOLOv26-Pose with 17 COCO body keypoints.')
         self.device = device
         self.metadata = {
-            'backend': 'Vanilla YOLOv26',
+            'backend': 'Plain YOLOv26-Pose (COCO)',
             'checkpoint': path.name,
             'modelSha256': sha256(path.read_bytes()).hexdigest(),
             'ultralyticsVersion': __version__,
+            'keypoints': 17,
             'device': device,
         }
 
@@ -83,24 +87,39 @@ class VanillaYoloAdapter:
             verbose=False,
         )[0]
         height, width = image.shape[:2]
-        boxes = []
-        for box, confidence, class_id in zip(
-            result.boxes.xyxy.cpu().numpy(),
+        persons = []
+        boxes = result.boxes.xywhn.cpu().numpy()
+        pose_xy = result.keypoints.xy.cpu().numpy() if result.keypoints is not None else []
+        pose_conf = (
+            result.keypoints.conf.cpu().numpy()
+            if result.keypoints is not None and result.keypoints.conf is not None
+            else []
+        )
+        for index, (box, confidence, class_id) in enumerate(zip(
+            boxes,
             result.boxes.conf.cpu().numpy(),
             result.boxes.cls.cpu().numpy(),
-        ):
-            x1, y1, x2, y2 = box
-            boxes.append({
-                'x': float(x1 / width),
-                'y': float(y1 / height),
-                'width': float((x2 - x1) / width),
-                'height': float((y2 - y1) / height),
+        )):
+            points = []
+            if index < len(pose_xy):
+                confidences = pose_conf[index] if index < len(pose_conf) else [1.0] * len(pose_xy[index])
+                points = [
+                    {
+                        'x': float(point[0] / width),
+                        'y': float(point[1] / height),
+                        'confidence': float(point_confidence),
+                    }
+                    for point, point_confidence in zip(pose_xy[index], confidences)
+                ]
+            persons.append({
+                'box': [float(value) for value in box],
                 'confidence': float(confidence),
                 'classId': int(class_id),
                 'className': result.names[int(class_id)],
+                'points': points,
             })
         return {
-            'boxes': boxes,
+            'persons': persons,
             'backend': self.metadata['backend'],
             'checkpoint': self.metadata['checkpoint'],
         }

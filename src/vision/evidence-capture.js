@@ -95,6 +95,9 @@ export class EvidenceCapture {
   record(result, pipelineMs, ticket, image) {
     if (!this.active || result.timestampMs < this.startedAt || this.run.frames.length >= 600)
       return;
+    const sampled = ticket?.id === this.run.id && ticket.timestampMs === result.timestampMs;
+    if (this.run.metadata.detector?.backend === 'YOLOv26 hand-box-assisted MediaPipe' &&
+        (!sampled || !Array.isArray(result.assistedBoxes))) return;
     const frame = {
       frameId: this.run.frames.length,
       timestampMs: result.timestampMs,
@@ -104,9 +107,12 @@ export class EvidenceCapture {
       detectorMs: result.detectorMs,
       pipelineMs,
       cropPasses: result.crops?.length || 0,
+      boxProposals: result.assistedBoxes?.length,
+      boxInferenceMs: result.boxInferenceMs,
+      personBoxCount: result.personBoxes?.length,
     };
     this.run.frames.push(frame);
-    if (ticket?.id === this.run.id && ticket.timestampMs === result.timestampMs)
+    if (sampled)
       this.queue.push(
         Promise.resolve(image)
           .then(dataUrl)

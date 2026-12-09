@@ -18,6 +18,16 @@ lock = threading.Lock()
 MODEL_DIR = Path(__file__).parent / 'local_models'
 ORIGINS = ['http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:4173', 'http://localhost:4173']
 
+def inference_device():
+    configured = os.environ.get('HOVERLINE_DEVICE')
+    if configured:
+        return configured
+    try:
+        import torch
+        return '0' if torch.cuda.is_available() else 'cpu'
+    except Exception:
+        return 'cpu'
+
 @asynccontextmanager
 async def lifespan(app):
     global adapter, vanilla_adapter, model_error, vanilla_model_error
@@ -35,16 +45,20 @@ async def lifespan(app):
                 weights = str(candidate)
         except (OSError, ValueError, KeyError):
             pass
+    if not weights:
+        default_weights = MODEL_DIR / 'trained-hand-pose-p3-best.pt'
+        if default_weights.is_file():
+            weights = str(default_weights)
     if weights:
         try:
-            adapter = YoloHandAdapter(weights, os.environ.get('HOVERLINE_DEVICE', 'cpu'))
+            adapter = YoloHandAdapter(weights, inference_device())
             if selection:
                 adapter.metadata['checkpoint'] = selection.get('name', adapter.metadata['checkpoint'])
         except Exception as error:
             model_error = str(error)
-    vanilla_path = Path(__file__).parent.parent / 'yolov26' / 'models' / 'yolo26n.pt'
+    vanilla_path = MODEL_DIR / 'yolo26n-pose-coco.pt'
     try:
-        vanilla_adapter = VanillaYoloAdapter(vanilla_path, os.environ.get('HOVERLINE_DEVICE', 'cpu'))
+        vanilla_adapter = VanillaYoloAdapter(vanilla_path, inference_device())
     except Exception as error:
         vanilla_model_error = str(error)
     yield

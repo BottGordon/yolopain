@@ -8,7 +8,7 @@ test('tracking loss pauses, recalibrates, waits five seconds, and supports drift
   page.on('pageerror', (e) => errors.push(e.message));
   await mockHandDetector(page);
   await page.goto('/');
-  await expect(page.locator('#rawCount')).toHaveText('42 detected');
+  await expect(page.locator('#rawCount')).toHaveText('42 raw landmarks');
   const app = page.frameLocator('#gameFrame');
   await app.locator('#landing [data-route="difficulty"]').click();
   await app.locator('#difficulty [data-route="tracks"]').click();
@@ -24,10 +24,7 @@ test('tracking loss pauses, recalibrates, waits five seconds, and supports drift
     [...HoverlineVisionLab.collector.sessions.values()].some((s) => s.frameCount >= 2),
   );
   const setMode = (mode) =>
-    page.evaluate(
-      (mode) => HoverlineVisionLab.detectorWorker.postMessage({ type: 'fixture-mode', mode }),
-      mode,
-    );
+    page.evaluate((mode) => (window.__handFixtureMode = mode), mode);
   await setMode('one');
   await game.waitForFunction(
     () => HoverlineDebug.G.phase === 'paused' && HoverlineDebug.GestureGate.blocked,

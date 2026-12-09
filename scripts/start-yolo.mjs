@@ -1,13 +1,20 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url)),
   windows = process.platform === 'win32',
-  python = join(root, '.venv', windows ? 'Scripts/python.exe' : 'bin/python');
-function run(command, args) {
+  localPython = join(root, '.venv', windows ? 'Scripts/python.exe' : 'bin/python'),
+  configuredPython = process.env.HOVERLINE_PYTHON?.trim(),
+  python = configuredPython || localPython,
+  pythonEnv = { ...process.env };
+if (configuredPython) {
+  const localRuntimeDeps = join(root, 'backend', '.runtime-deps');
+  pythonEnv.PYTHONPATH = [localRuntimeDeps, process.env.PYTHONPATH].filter(Boolean).join(delimiter);
+}
+function run(command, args, env = process.env) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd: root, stdio: 'inherit', env: process.env });
+    const child = spawn(command, args, { cwd: root, stdio: 'inherit', env });
     child.on('error', reject);
     child.on('exit', (code) =>
       code === 0 ? resolve() : reject(Error('Setup stopped with exit code ' + code)),
@@ -15,6 +22,8 @@ function run(command, args) {
   });
 }
 try {
+  if (configuredPython && !existsSync(configuredPython))
+    throw Error('HOVERLINE_PYTHON does not point to an existing Python executable.');
   if (!existsSync(python)) {
     const candidates = windows
       ? [
@@ -48,11 +57,17 @@ try {
       python,
       [
         '-c',
-        'import ultralytics,fastapi,uvicorn,cv2,numpy,yaml;assert ultralytics.__version__=="8.4.183"',
+        configuredPython
+          ? 'import ultralytics,fastapi,uvicorn,cv2,numpy,yaml'
+          : 'import ultralytics,fastapi,uvicorn,cv2,numpy,yaml;assert ultralytics.__version__=="8.4.183"',
       ],
-      { stdio: 'ignore' },
+      { stdio: 'ignore', env: pythonEnv },
     ).status !== 0
   ) {
+    if (configuredPython)
+      throw Error(
+        'The HOVERLINE_PYTHON environment is missing backend packages. Install backend/requirements.txt into the project .venv, or select a complete CUDA Python environment.',
+      );
     console.log('Installing YOLO support. The first setup can take several minutes.');
     await run(python, [
       '-m',
@@ -61,10 +76,14 @@ try {
       '--disable-pip-version-check',
       '-r',
       'backend/requirements.txt',
-    ]);
+    ], pythonEnv);
   }
   console.log('Keep this terminal open. Return to Hoverline → Training → Check connection.');
-  await run(python, ['-m', 'uvicorn', 'backend.app:app', '--host', '127.0.0.1', '--port', '8000']);
+  await run(
+    python,
+    ['-m', 'uvicorn', 'backend.app:app', '--host', '127.0.0.1', '--port', '8000'],
+    pythonEnv,
+  );
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Hoverline | Trained YOLOv26 Model Preview</title>
+    <title>Hoverline | Trained YOLOv26 Game Controls</title>
   </head>
   <body class="driving">
     <header>
@@ -78,22 +78,15 @@
         <p class="eyebrow">TRAINED YOLOv26 MODEL</p>
         <h1>Dual-component hand control.</h1>
         <p>
-          The intended system uses a trained YOLOv26 hand-pose model to map palm and finger
-          coordinates to the completed racing game. A temporary landmark provider supplies this
-          preview until the trained model is connected; preview results are not model results.
+          The game uses the connected trained YOLOv26 hand-pose checkpoint for hand controls.
+          Compare mode can show the same camera frame beside plain COCO YOLOv26-Pose, which predicts
+          body keypoints and does not control the game.
         </p>
       </div>
       <section class="setup">
         <label
-          >Model route<select id="backend">
-            <option value="yolo">
-              Hand model · connected YOLOv26-Pose checkpoint (21 keypoints)
-            </option>
-            <option value="vanilla">
-              Generic COCO-pretrained YOLOv26 · whole-person boxes only
-            </option>
-            <option value="v26" selected>Trained YOLOv26 · temporary landmark preview</option>
-            <option value="hybrid">Trained YOLOv26 hand-box-assisted landmark preview · hybrid</option>
+          >Gameplay model<select id="backend">
+            <option value="yolo" selected>Trained YOLOv26 hand-pose · 21 keypoints</option>
           </select></label
         ><label
           >Participant ID<input
@@ -110,13 +103,13 @@
         ><button id="start">Start camera</button><button id="stop" disabled>Stop camera</button>
       </section>
       <p id="notice" role="status">
-        Camera is off. The Trained YOLOv26 Model is the target system. A temporary provider supplies
-        landmarks for this playable preview; no trained-model result is measured here.
+        Camera is off. Trained YOLOv26 hand-pose controls the game; comparison inference never drives
+        gameplay.
       </p>
       <section class="views">
         <article>
           <div class="viewLabel">
-            <h2>Trained YOLOv26 Model · target landmarks</h2>
+            <h2>Hand landmarks</h2>
             <span id="rawCount">0 detected</span>
           </div>
           <div class="camera">
@@ -126,16 +119,12 @@
         </article>
         <article>
           <div class="viewLabel">
-            <h2>Trained YOLOv26 Model · target game-control output</h2>
+            <h2>Hand tracking</h2>
             <span id="enhCount">Waiting for model</span>
           </div>
           <div class="camera">
             <canvas id="enhCanvas" width="640" height="480"></canvas>
           </div>
-          <p>
-            Target output: 21 hand landmarks for palm and finger coordinate mapping. Current preview
-            provider: temporary preview until the trained YOLOv26 hand checkpoint is connected.
-          </p>
         </article>
       </section>
       <section class="settings">
@@ -144,7 +133,7 @@
           finger output smoothing</label
         >
         <label
-          ><input id="roi" type="checkbox" />Trained YOLOv26 small-hand ROI upscaling preview (not the P2 model change)</label
+          ><input id="roi" type="checkbox" />Trained YOLOv26 small-hand ROI upscaling comparison (separate from P2)</label
         >
         <label
           ><input id="continuity" type="checkbox" checked />Prototype comparison: hold missing
@@ -155,10 +144,8 @@
           Blue: raw coordinate; green: detected coordinate; orange: held estimate.
         </p>
         <p class="footnote">
-          The temporary preview route uses full-frame hand detections to choose an enlarged crop. The
-          optional hybrid route uses YOLOv26 hand boxes to propose crops, then the preview provider
-          estimates landmarks. Both add inference time, depend on a hand-box proposal, and are not
-          the YOLOv26 P2 model change.
+          Live controls use the connected trained hand-pose checkpoint. Optional crop refinement
+          reruns that checkpoint on hand regions; it is separate from the P2 architecture change.
         </p>
       </section>
       <section class="sopLive" aria-label="Prototype processing status">
@@ -243,8 +230,7 @@
         </div>
         <p class="footnote">
           Indicators show prototype software activity. Accuracy needs independent reference review.
-          A temporary preview provider is active. Trained YOLOv26 results require a verified hand
-          checkpoint. Current controls compare output smoothing, crop refinement, and
+          Trained YOLOv26 hand-pose is the gameplay model. Current controls compare output smoothing, crop refinement, and
           short coordinate holding; they do not implement the paper’s weighted coordinate loss,
           stride-4 P2 path, or occlusion-training proposal.
         </p>

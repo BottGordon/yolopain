@@ -161,7 +161,7 @@ function renderResults() {
       : hybrid
         ? 'YOLOv26 hand-box-assisted preview crops (separate from P2)'
         : isV26Preview
-          ? 'Trained YOLOv26 small-hand ROI upscaling preview (separate from P2)'
+          ? 'Trained YOLOv26 small-hand ROI upscaling comparison (separate from P2)'
           : p2Pose
             ? 'Crop refinement only (separate from model P2)'
             : 'crop refinement only';

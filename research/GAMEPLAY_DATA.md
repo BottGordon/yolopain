@@ -88,8 +88,8 @@ It cannot verify that a person's review or annotations are correct.
 
 This is data collection and standard fine-tuning preparation, not automatic online
 learning or a new loss function. Keep separate, independently annotated evaluation
-data. MediaPipe fallback collection must be identified as MediaPipe-generated
-provisional labels; it is not evidence that a YOLO26 enhancement works.
+data. Gameplay collection uses predictions from the connected trained YOLOv26
+hand-pose checkpoint; the plain pose model is available only in comparison mode.
 
 Collection limits: 1,200 images or 60 MB per race, 150 MB total, and at most three
 pending storage writes. A storage error stops capture and displays a message;

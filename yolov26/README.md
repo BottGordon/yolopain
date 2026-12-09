@@ -1,8 +1,6 @@
 # YOLOv26 hand-pose model and P2 training
 
-The active browser backend accepts a trained 21-keypoint YOLO pose checkpoint. The checkpoint in
-`models/yolov26_hand_keypoints_best.pt` is a standard YOLO26-Pose model with P3/P4/P5 outputs; it
-does not have a P2 head. The optional crop pass in the app remains a separate inference-time
+The active browser backend accepts a trained 21-keypoint YOLO pose checkpoint. The warm-start script expects a standard YOLO26n-Pose hand checkpoint with P3/P4/P5 outputs. Supply your own checkpoint at `models/yolov26_hand_keypoints_best.pt` or pass `--weights`. The optional crop pass in the app remains a separate inference-time
 comparison.
 
 ## Build the P2 hand-pose model
@@ -31,8 +29,29 @@ To build and inspect the architecture without training:
 python yolov26/scripts/train_hand_pose_p2.py --dry-run
 ```
 
-The P2 architecture produces strides `[4, 8, 16, 32]`. In this environment the 640-pixel model
-builds at about 27.9 GFLOPs, so expect more compute and latency than the standard pose model.
+The intended strides are `[4, 8, 16, 32]`. Record the measured GFLOPs and number of transferred tensors from the dry run for the exact source checkpoint and environment.
 Training and held-out evaluation are required before using it as a result-bearing model. After
-training, select the generated `best.pt` in the Hoverline model manager; the backend already accepts
+training, select the generated `best.pt` under **Camera setup → Manage model and logs**; the backend already accepts
 21-point pose checkpoints.
+
+## One-day fine-tune and evaluation
+
+1. Record the warm-start checkpoint SHA-256, source architecture and training data provenance. Use a
+   trusted 21-keypoint YOLO26n-Pose hand checkpoint with the same landmark order and one hand class.
+   Run the dry run and record the output. Treat a detection checkpoint or stock COCO body-pose
+   checkpoint as incompatible with this transfer path.
+2. Run `python research/audit_dataset.py path/to/data.yaml`. Check the 21-point order, visibility,
+   and missing labels. Split by participant or recording session before extracting frames. Review
+   the held-out annotations independently on the source photos without showing any model outputs.
+   Keep the test set out of hyperparameter selection and out of the warm-start training data.
+3. On the RTX 5070, use a Blackwell-compatible PyTorch CUDA wheel. Check
+   `torch.cuda.get_device_capability()` and run a CUDA tensor operation in the training environment.
+   Run one full trial epoch at batch 2, 640 pixels and device 0. Measure peak VRAM and elapsed time,
+   including validation, before committing the remaining GPU window. Reserve time for all evaluations.
+4. Select weights using validation only. On the same held-out photos, evaluate the original hand
+   checkpoint and the fine-tuned hand checkpoint. Add a standard P3/P4/P5 model fine-tuned
+   on the same data with matched settings if making a claim about the contribution of P2. Fix the
+   hand matching rule and normalized fingertip PCK threshold in advance and count missed hands as
+   missed visible points. Report overall and small-hand, occlusion and stationary results with
+   sample counts, hand recall and median/p95 latency. Use the same hardware and document whether
+   timing includes preprocessing and crop inference.

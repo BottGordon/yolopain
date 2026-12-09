@@ -179,7 +179,7 @@ export function buildEvidencePdf(report) {
       : hybrid
         ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
         : backend.toLowerCase().includes('mediapipe')
-          ? 'Trained YOLOv26 small-hand ROI upscaling preview (not P2)'
+          ? 'Trained YOLOv26 small-hand ROI upscaling comparison (separate from P2)'
           : p2Pose
             ? 'Crop refinement only (separate from model P2)'
             : 'Crop refinement only';
