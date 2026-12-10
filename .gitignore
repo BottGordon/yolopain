@@ -9,6 +9,9 @@ test-results/
 __pycache__/
 runs/
 *.pt
-backend/local_models/
+!backend/local_models/
+backend/local_models/*
+!backend/local_models/trained-hand-pose-p3-best.pt
+!backend/local_models/yolo26n-pose-coco.pt
 backend/.runtime-deps/
 research/results/
