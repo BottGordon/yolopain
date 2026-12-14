@@ -6,6 +6,7 @@ import {
   datasetReadiness,
   checkImageSplits,
   POINT_NAMES,
+  HAND_FLIP_IDX,
 } from './data.js';
 import { makeZip } from '../zip.js';
 import { $, el, saveBlob, shortDate } from './ui.js';
@@ -514,7 +515,7 @@ export class DatasetPanel {
       if (!backup)
         entries.push({
           name: 'data.yaml',
-          content: `train: images/train\nval: images/val\n${readiness.counts.test ? 'test: images/test\n' : ''}kpt_shape: [21, 3]\nflip_idx: [${Array.from({ length: 21 }, (_, i) => i).join(', ')}]\nnames:\n  0: hand\n`,
+          content: `train: images/train\nval: images/val\n${readiness.counts.test ? 'test: images/test\n' : ''}kpt_shape: [21, 3]\nflip_idx: [${HAND_FLIP_IDX.join(', ')}]\nnames:\n  0: hand\n`,
         });
       saveBlob(
         await makeZip(entries),

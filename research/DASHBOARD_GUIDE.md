@@ -27,7 +27,7 @@ Open the Hoverline folder in VS Code. In its terminal run `npm install`, then `n
 
 ## Connect the trained model
 
-This branch includes the trained P3 hand checkpoint and the generic COCO comparison checkpoint. The 21k-image training set and its run log are stored separately.
+This branch includes the trained P3 hand checkpoint and the generic COCO comparison checkpoint. The 26,677-image training set is stored in the separate private training repository. Raw run artifacts and `results.csv` files remain in the local training workspace; they are not on either remote branch.
 
 1. Install Python 3.11 or 3.12. Open **Start-YOLO.cmd** and let setup finish. Leave the terminal open. On macOS/Linux use `npm run yolo`.
 2. In **Camera setup → Manage model and logs**, select **Check connection**. The helper should detect the bundled P3 checkpoint; select **Use this model** to activate it. Use **Choose best.pt** only when switching to another hand checkpoint.

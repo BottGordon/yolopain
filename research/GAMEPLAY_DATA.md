@@ -28,7 +28,7 @@ participant ID are saved per race. Different races have different session IDs.
 Set a different participant ID before a different person plays, and reuse that
 person's ID in later sessions. The generated ID is only a local pseudonym.
 
-For a full original backup, choose **Dataset → Collection & original backup → Back up original photos**. This backup contains:
+For a full original backup, open **Camera setup → Review gameplay photos → Collection & original backup → Back up original photos**. This backup contains:
 
 - `<session>/images/`: JPEG images.
 - `<session>/labels_pseudo/`: provisional YOLO 21-point hand pose labels.
@@ -46,9 +46,9 @@ place points incorrectly or hallucinate occluded fingertips. An empty prediction
 does not establish that an image is a negative example. Review and correct the
 hands, boxes, points and visibility for every approved frame.
 
-## Review photos in the dashboard
+## Review photos from Camera setup
 
-1. Open **Dataset**, choose a race session and select a thumbnail. **Needs review** is the default filter.
+1. Open **Camera setup → Review gameplay photos**, choose a race session and select a thumbnail. **Needs review** is the default filter.
 2. Check the actual hand count. Drag incorrect points, use **Hand box** to redraw the boundary, and mark each point visible, annotated hidden, or not labelled. Proposed coordinates start amber/provisional. **This hand’s labelled points are all visible** is an explicit reviewer declaration, not automatic visibility detection.
 3. Tick the confirmation after checking the photo. **Approve & next** saves approved training labels; **Reject photo** excludes an unusable image. **Save edits for later** stores a draft and keeps it out of training. Closing an edited photo also saves a draft.
 4. Open **Prepare a training dataset**. Assign that participant to Training, Validation or Reserved test data. All their race sessions stay in the same split. Use genuinely different participants; changing an ID does not create an independent participant.

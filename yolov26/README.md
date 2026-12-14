@@ -10,8 +10,11 @@ head. `scripts/train_hand_pose_p2.py` builds this model and warm-starts it from 
 hand-pose checkpoint. It maps the compatible P3/P4/P5 pose-head weights to their matching scales;
 the new P2-specific branch must be learned from training data.
 
-The prepared labeled dataset is not included in this checkout, so there is no trained P2 checkpoint
-yet. Provide a reviewed Ultralytics pose dataset YAML that declares `kpt_shape: [21, 3]`:
+The prepared dataset and P2 checkpoint are not included in this game checkout. The local training
+workspace records a matched P2-P5 run that was evaluated on validation only; its checkpoint and
+run outputs are untracked local files, not part of this checkout or remote branch. This is not an
+independent test result. Provide a reviewed Ultralytics pose dataset YAML that declares
+`kpt_shape: [21, 3]`:
 
 ```powershell
 python yolov26/scripts/train_hand_pose_p2.py --data path/to/hand_keypoints.yaml

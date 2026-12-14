@@ -16,7 +16,7 @@ Open **http://127.0.0.1:5173** and allow camera access. The **Game** tab opens t
 
 Leaving Game pauses an active race. Each new race requires fresh calibration. If hand tracking is lost, show both palms again; a five-second countdown runs before the same race resumes.
 
-Gameplay photos collect automatically while racing. Labels need human review before training. Evaluation photos stay in their own collection. The P3 hand checkpoint and generic COCO pose comparison checkpoint are included under `backend/local_models/`; the 21k-image training dataset and training-run artifacts are not included. Current dashboard comparisons measure prototype processing controls and do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.
+Gameplay photos collect automatically while racing. Labels need human review before training. Evaluation photos stay in their own collection. The P3 hand checkpoint and generic COCO pose comparison checkpoint are included under `backend/local_models/`; the 26,677-image training dataset is in the separate private training repository, and training-run artifacts are not included here. Dashboard comparisons measure prototype processing controls; they do not evaluate the separate validation-only P2-P5 run. The weighted coordinate loss and occlusion-training proposal are not implemented in the active game checkpoint.
 
 Start with [the short dashboard guide](research/DASHBOARD_GUIDE.md). Data collection and evidence workflows are documented in [GAMEPLAY_DATA.md](research/GAMEPLAY_DATA.md) and [SOP_EVIDENCE.md](research/SOP_EVIDENCE.md).
 

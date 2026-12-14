@@ -11,6 +11,8 @@ import math
 import shutil
 from pathlib import Path
 
+HAND_FLIP_IDX = (0, 1, 2, 4, 3, 10, 11, 12, 13, 14, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20)
+
 
 def inside(root, relative):
     path = (root / relative).resolve()
@@ -76,7 +78,7 @@ def prepare(source, review, output):
     config = [f'path: {json.dumps(str(output))}', 'train: images/train', 'val: images/val']
     if any(row[0] == 'test' for row in selected):
         config.append('test: images/test')
-    config += ['kpt_shape: [21, 3]', 'flip_idx: [' + ', '.join(map(str, range(21))) + ']', 'names:', '  0: hand']
+    config += ['kpt_shape: [21, 3]', 'flip_idx: [' + ', '.join(map(str, HAND_FLIP_IDX)) + ']', 'names:', '  0: hand']
     (output / 'data.yaml').write_text('\n'.join(config) + '\n')
     (output / 'review_provenance.json').write_text(json.dumps([row[3] for row in selected], indent=2))
     return {'approved_images': len(selected), 'participants': people, 'sessions': sessions, 'dataset': str(output / 'data.yaml')}

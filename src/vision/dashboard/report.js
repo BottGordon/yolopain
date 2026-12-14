@@ -469,7 +469,7 @@ export async function buildDefensePack(run, report) {
     {
       name: 'README.txt',
       content:
-        'This pack contains the actual selected recording, source camera photos and manual reference marks, a descriptive PDF, CSV and report JSON. Evaluation data is separate from gameplay training data. Temporary-provider recordings are demonstrations; their measurements are not trained YOLOv26 model results. No SOP is automatically declared resolved. Keep the original model/training configuration and repeat matched tests across participants.',
+        'This pack contains the actual selected recording, source camera photos and manual reference marks, a descriptive PDF, CSV and report JSON. Evaluation data is separate from gameplay training data. Legacy non-YOLOv26 recordings retain their historical attribution; their measurements are not trained YOLOv26 results. No SOP is automatically declared resolved. Keep the original model/training configuration and repeat matched tests across participants.',
     },
   ]);
 }
