@@ -82,7 +82,7 @@ def status():
 @app.get('/health')
 def health():
     if adapter is None:
-        raise HTTPException(503, 'Choose a hand-trained 21-point model in Training first.')
+        raise HTTPException(503, 'No hand model is loaded. Open Camera setup → Manage model and logs and choose a compatible 21-keypoint checkpoint.')
     return adapter.metadata
 
 @app.post('/model')
@@ -139,7 +139,7 @@ def training_status():
 @app.post('/infer')
 async def infer(request: Request, roi: bool = False):
     if adapter is None:
-        raise HTTPException(503, 'Model not ready. Choose a hand-trained checkpoint in Training.')
+        raise HTTPException(503, 'No hand model is loaded. Open Camera setup → Manage model and logs and choose a compatible 21-keypoint checkpoint.')
     import cv2
     import numpy as np
     data = await request.body()

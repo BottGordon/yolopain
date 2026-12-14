@@ -159,25 +159,25 @@ export function buildEvidencePdf(report) {
     backend = vanilla
       ? 'Pretrained YOLOv26 person-box detector'
       : hybrid
-        ? 'YOLOv26 hand-box-assisted preview landmarks'
+        ? 'Legacy hand-box-assisted landmark provider'
         : p2Pose
           ? 'YOLOv26 hand-pose checkpoint with P2'
           : backendName.toLowerCase().includes('mediapipe')
-          ? 'Temporary preview provider · trained YOLOv26 integration pending'
+          ? 'Legacy non-YOLOv26 hand-landmark provider'
           : backendName || 'Unknown provider',
     baselineLabel = vanilla
       ? 'Generic pretrained YOLOv26 person boxes (no hand keypoints)'
       : hybrid
-        ? 'Full-frame temporary preview baseline'
+        ? 'Legacy full-frame hand-landmark output'
         : backend.toLowerCase().includes('mediapipe')
-          ? 'Raw full-frame temporary preview'
+          ? 'Legacy raw full-frame hand-landmark output'
         : /pose/i.test(architectureConfig)
           ? `Hand model · raw full-frame YOLOv26-Pose${p2Pose ? ' with P2' : ''}`
             : 'Raw full-frame ' + backend,
     cropMethod = vanilla
       ? 'No hand-keypoint output'
       : hybrid
-        ? 'YOLOv26 hand-box-assisted preview crops (not P2)'
+        ? 'Legacy hand-box-assisted crops (not P2)'
         : backend.toLowerCase().includes('mediapipe')
           ? 'Trained YOLOv26 small-hand ROI upscaling comparison (separate from P2)'
           : p2Pose
@@ -255,7 +255,7 @@ export function buildEvidencePdf(report) {
   }
   if (String(m.detector?.backend).toLowerCase().includes('mediapipe'))
     pdf.paragraph(
-      'These measurements use a temporary preview provider; they are not trained YOLOv26 results.',
+      'These historical measurements use a legacy non-YOLOv26 landmark provider; do not attribute them to the trained YOLOv26 model.',
       { bold: true, color: colors.blue },
     );
   if (vanilla)

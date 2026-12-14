@@ -508,8 +508,8 @@ export function analyzeEvidence(run) {
       'YOLOv26 claims require the actual trained hand checkpoint, verified model provenance and matched tests.',
       ...(isTemporaryPreviewProvider
         ? [
-            'The temporary preview provider is not the trained YOLOv26 model; its measurements are not YOLOv26 results.',
-            'The temporary preview provider uses VIDEO mode with temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
+            'This historical run used a legacy non-YOLOv26 landmark provider; its measurements are not trained YOLOv26 results.',
+            'This historical provider used VIDEO mode with temporal tracking and does not match the chapter’s frame-independent YOLO inference protocol.',
           ]
         : []),
       ...(isVanilla

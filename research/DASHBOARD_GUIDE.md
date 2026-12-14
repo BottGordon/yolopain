@@ -27,11 +27,11 @@ Open the Hoverline folder in VS Code. In its terminal run `npm install`, then `n
 
 ## Connect the trained model
 
-Ask the person who trained it for **best.pt** (or **last.pt**) and **results.csv**.
+This branch includes the trained P3 hand checkpoint and the generic COCO comparison checkpoint. The 21k-image training set and its run log are stored separately.
 
 1. Install Python 3.11 or 3.12. Open **Start-YOLO.cmd** and let setup finish. Leave the terminal open. On macOS/Linux use `npm run yolo`.
-2. In **Camera setup → Manage model and logs**, select **Check connection → Choose best.pt** if no compatible checkpoint is already connected. **Use this model** makes its 21 hand landmarks drive gameplay.
-3. Import **results.csv** to view the actual training history.
+2. In **Camera setup → Manage model and logs**, select **Check connection**. The helper should detect the bundled P3 checkpoint; select **Use this model** to activate it. Use **Choose best.pt** only when switching to another hand checkpoint.
+3. Import the actual **results.csv** from a training run to view its history. The dataset and training log are not bundled with this branch.
 
 The Game workspace uses the trained 21-keypoint YOLOv26 hand-pose checkpoint. **Compare models** opens a same-frame view of that checkpoint and plain `yolo26n-pose.pt`, the generic COCO body-pose model with 17 keypoints. The plain model is comparison-only and never drives gameplay; its body landmarks are not hand points and cannot be scored as hand-keypoint accuracy. Evidence reports identify the checkpoint and keep evaluation photos separate from gameplay training captures.
 

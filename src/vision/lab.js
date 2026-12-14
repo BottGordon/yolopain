@@ -672,7 +672,13 @@ async function start() {
     frameId = 0;
     recent = [];
     const r = await requestYolo('/health', { signal: AbortSignal.timeout(5000) });
-    if (!r.ok) throw Error('Trained YOLOv26 Model backend is not ready.');
+    if (!r.ok) {
+      const error = await r.json().catch(() => ({}));
+      throw Error(
+        error.detail ||
+          'Trained YOLOv26 Model backend is not ready. Open Camera setup → Manage model and logs.',
+      );
+    }
     detectorMetadata = await r.json();
     if (detectorMetadata.keypoints !== 21) throw Error('Expected 21 hand landmarks.');
     if (!navigator.mediaDevices?.getUserMedia) {

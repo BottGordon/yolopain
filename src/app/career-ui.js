@@ -466,29 +466,29 @@
     $('debriefObjectiveDetail').innerHTML = `
       <div class="sop-answer">
         <h3>SOP 1: Palm and Finger Localization</h3>
-        <p>The paper proposes a differentiable coordinate loss that gives palm and fingertip landmarks separate weights. The current preview does not train this loss. Its separate output smoothing is a temporary downstream control and does not change learned localization accuracy.</p>
+        <p>The paper proposes a differentiable coordinate loss that gives palm and fingertip landmarks separate weights. The current checkpoint does not use that proposed loss. Optional output smoothing is a downstream control and does not change learned localization accuracy.</p>
         <p><b>Evaluation:</b> compare palm and fingertip coordinate error separately on independently reviewed visible landmarks. Report misses and response delay alongside accuracy.</p>
       </div>
       <div class="sop-answer">
         <h3>SOP 2: Small Visible Fingertips</h3>
-        <p>The paper proposes adding a stride-4 P2 feature path to improve spatial detail for small fingertip targets. The current crop refinement is only a prototype comparison; it is not a P2 model change and does not establish improved YOLOv26 detection.</p>
+        <p>The paper proposes adding a stride-4 P2 feature path to improve spatial detail for small fingertip targets. The current small-hand crop refinement is only an inference-time comparison; it is not a P2 model change and does not establish improved YOLOv26 detection.</p>
         <p><b>Evaluation:</b> measure fingertip error and missed detections for small but visible hands, and report added computation.</p>
       </div>
       <div class="sop-answer">
         <h3>SOP 3: Occlusion and Self-Occlusion</h3>
-        <p>The paper proposes training-time synthetic occlusion, supervision for reliable occluded landmarks, and 2D bone-vector supervision. The preview’s short coordinate hold repeats a recent estimate; it cannot recover a hidden finger or prove that an estimate is correct.</p>
+        <p>The paper proposes training-time synthetic occlusion, supervision for reliable occluded landmarks, and 2D bone-vector supervision. The game’s short coordinate hold repeats a recent estimate; it cannot recover a hidden finger or prove that an estimate is correct.</p>
         <p><b>Evaluation:</b> test visible and occluded landmarks separately, report missing points and reacquisition, and avoid treating held estimates as observed predictions.</p>
       </div>
       <div class="sop-answer">
         <h3>Trained YOLOv26 Model: Intended System</h3>
-        <p>The completed racing game is designed to receive palm and finger coordinates from a trained YOLOv26-Pose model. A temporary provider supplies this preview until the trained model is connected; preview output, model metadata, and measurements must not be presented as YOLOv26 results.</p>
+        <p>The game uses the connected 21-keypoint hand checkpoint for gameplay. The generic COCO YOLOv26-Pose model is available for comparison only; its person landmarks do not control the game or provide hand-keypoint measurements.</p>
       </div>
       <div class="sop-answer">
         <h3>Current Implementation Status</h3>
         <ul>
-          <li>The game and frontend are available as the target Trained YOLOv26 Model system.</li>
-          <li>A temporary provider supplies landmarks so the gameplay and interface can be demonstrated.</li>
-          <li>The proposed weighted coordinate loss, stride-4 P2 path, and occlusion-training changes are not implemented in the current preview.</li>
+          <li>The active gameplay path uses the connected trained YOLOv26 hand-pose checkpoint.</li>
+          <li>The generic COCO YOLOv26-Pose checkpoint is a person-keypoint comparison model and does not control gameplay.</li>
+          <li>The proposed weighted coordinate loss, stride-4 P2 path, and occlusion-training changes are not implemented in the active checkpoint.</li>
           <li>YOLOv26 model-level conclusions require a compatible trained checkpoint and controlled tests using that checkpoint.</li>
         </ul>
       </div>`;

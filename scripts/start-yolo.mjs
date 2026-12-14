@@ -78,7 +78,7 @@ try {
       'backend/requirements.txt',
     ], pythonEnv);
   }
-  console.log('Keep this terminal open. Return to Hoverline → Training → Check connection.');
+  console.log('Keep this terminal open. Return to Hoverline → Camera setup → Manage model and logs → Check connection.');
   await run(
     python,
     ['-m', 'uvicorn', 'backend.app:app', '--host', '127.0.0.1', '--port', '8000'],

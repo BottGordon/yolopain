@@ -12,11 +12,11 @@ Open **http://127.0.0.1:5173** and allow camera access. The **Game** tab opens t
 | SOP Tests | Choose a scenario. A five-second preparation countdown starts a ten-second recording.                      |
 | Results   | Mark reference points, compare matched source photos, find saved tests, and download a PDF or defense ZIP. |
 
-**Camera setup** opens photo review and model tools. Run `Start-YOLO.cmd` or `npm run yolo`, then connect a verified 21-keypoint hand checkpoint if one is not already installed locally.
+**Camera setup** opens photo review and model tools. Run `Start-YOLO.cmd` or `npm run yolo`, then open **Manage model and logs → Check connection**. This branch includes the trained 21-keypoint hand checkpoint and the generic 17-keypoint comparison model; select **Use this model** after the helper detects the hand checkpoint.
 
 Leaving Game pauses an active race. Each new race requires fresh calibration. If hand tracking is lost, show both palms again; a five-second countdown runs before the same race resumes.
 
-Gameplay photos collect automatically while racing. Labels need human review before training. Evaluation photos stay in their own collection. The P3 checkpoint used in this working copy is stored locally under the ignored `backend/local_models/` directory and is not included in a fresh clone. Current dashboard comparisons measure prototype processing controls and do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.
+Gameplay photos collect automatically while racing. Labels need human review before training. Evaluation photos stay in their own collection. The P3 hand checkpoint and generic COCO pose comparison checkpoint are included under `backend/local_models/`; the 21k-image training dataset and training-run artifacts are not included. Current dashboard comparisons measure prototype processing controls and do not implement the paper’s weighted coordinate loss, stride-4 P2 path, or occlusion-training proposal.
 
 Start with [the short dashboard guide](research/DASHBOARD_GUIDE.md). Data collection and evidence workflows are documented in [GAMEPLAY_DATA.md](research/GAMEPLAY_DATA.md) and [SOP_EVIDENCE.md](research/SOP_EVIDENCE.md).
 
