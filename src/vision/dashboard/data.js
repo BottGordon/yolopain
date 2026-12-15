@@ -1,7 +1,7 @@
 import { POINT_NAMES } from '../evidence-core.js';
 export { POINT_NAMES };
-// Keep horizontal-flip augmentation aligned with the hand-pose checkpoint's training YAML.
-export const HAND_FLIP_IDX = [0, 1, 2, 4, 3, 10, 11, 12, 13, 14, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20];
+// Finger landmarks keep their anatomical names when an image is mirrored.
+export const HAND_FLIP_IDX = Array.from({ length: 21 }, (_, index) => index);
 
 export function boxFor(points) {
   const visible = points.filter((p) => p.v > 0);

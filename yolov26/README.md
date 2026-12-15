@@ -37,6 +37,12 @@ Training and held-out evaluation are required before using it as a result-bearin
 training, select the generated `best.pt` under **Camera setup → Manage model and logs**; the backend already accepts
 21-point pose checkpoints.
 
+The landmark order is wrist followed by four points for each finger in thumb, index, middle, ring,
+little-finger order. Its horizontal-flip map must preserve those anatomical indices. The currently
+selected P2 checkpoint was trained with a non-identity flip map that did not match this order;
+changing the dataset YAML cannot repair those weights. Retrain from a compatible checkpoint with
+the corrected map, then evaluate it on the held-out reviewed test set.
+
 ## One-day fine-tune and evaluation
 
 1. Record the warm-start checkpoint SHA-256, source architecture and training data provenance. Use a

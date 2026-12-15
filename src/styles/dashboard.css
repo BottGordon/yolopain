@@ -532,6 +532,10 @@ body.workspace[data-workspace='play'] #gameFullscreenToggle {
   color: #e7f4fb;
   text-align: left;
 }
+.handPerformanceReport thead th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
 .handPerformanceReport tbody th {
   font-weight: 500;
   text-align: left;

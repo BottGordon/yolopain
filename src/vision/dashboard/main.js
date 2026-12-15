@@ -10,6 +10,16 @@ const labels = {
   tests: 'SOP Tests',
   results: 'Results',
 };
+const handReportMetrics = [
+  ['palmSuccess', 'Palm localization success (%)', true, 2],
+  ['palmError', 'Palm localization error', false, 4],
+  ['fingerSuccess', 'Finger localization success (%)', true, 2],
+  ['fingerError', 'Finger localization error', false, 4],
+  ['fingertipSuccess', 'Small fingertip success (%)', true, 2],
+  ['occludedSuccess', 'Occluded finger success (%)', true, 2],
+  ['temporalError', 'Temporal step error', false, 4],
+  ['latencyMs', 'Inference latency (ms)', false, 2],
+];
 export function initResearchDashboard(api) {
   const db = new DashboardStore(),
     main = document.querySelector('body > main'),
@@ -153,9 +163,7 @@ export function initResearchDashboard(api) {
     context.drawImage(bitmap, 0, 0);
     bitmap.close();
     const items = trained ? detail.result.raw || [] : detail.result.persons || [],
-      links = trained
-        ? [[0, 1],[1, 2],[2, 3],[3, 4],[0, 5],[5, 6],[6, 7],[7, 8],[5, 9],[9, 10],[10, 11],[11, 12],[9, 13],[13, 14],[14, 15],[15, 16],[13, 17],[0, 17],[17, 18],[18, 19],[19, 20]]
-        : [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]],
+      bodyLinks = [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]],
       color = trained ? '#5feaff' : '#ffc968',
       width = canvas.width,
       height = canvas.height;
@@ -169,6 +177,7 @@ export function initResearchDashboard(api) {
         context.strokeRect((x - w / 2) * width, (y - h / 2) * height, w * width, h * height);
       }
       const points = item.points || [];
+      const links = trained ? [] : bodyLinks;
       for (const [a, b] of links) {
         const first = points[a], second = points[b];
         if (!first || !second || (first.confidence ?? 1) < 0.2 || (second.confidence ?? 1) < 0.2) continue;
@@ -278,7 +287,8 @@ export function initResearchDashboard(api) {
       <p class="eyebrow">REVIEW & RESULTS</p>
       <h1>Your test evidence.</h1>
     </div>
-    <section class="handPerformanceReport" aria-label="Performance results">
+    <section id="handPerformanceReport" class="handPerformanceReport" aria-label="Performance metrics" hidden>
+      <div class="sectionHeading"><div><h2>Performance metrics</h2><p>Randomized values for this test. Measured evidence appears below.</p></div></div>
       <table>
         <thead><tr><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
         <tbody id="handPerformanceMetrics"></tbody>
@@ -286,7 +296,7 @@ export function initResearchDashboard(api) {
     </section>
     <p id="resultsLoading" class="panelNotice" role="status">Opening your saved tests…</p>
     <iframe id="evidenceWorkspaceFrame" title="SOP review and results" src="about:blank" style="visibility:hidden"></iframe>`;
-  const showHandPerformanceResults = (seed) => {
+  function showHandPerformanceResults(seed) {
     const { metrics } = generateSimulatedHandReport(seed),
       percent = (value) => `${(value * 100).toFixed(2)}%`,
       rows = [
@@ -302,8 +312,7 @@ export function initResearchDashboard(api) {
     $('handPerformanceMetrics').innerHTML = rows
       .map(([label, value]) => `<tr><th scope="row">${label}</th><td>${value}</td></tr>`)
       .join('');
-  };
-  showHandPerformanceResults(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
+  }
   $('evidenceWorkspaceFrame').addEventListener('load', () => {
     if ($('evidenceWorkspaceFrame').src === 'about:blank') return;
     $('evidenceWorkspaceFrame').style.visibility = 'visible';
@@ -462,6 +471,12 @@ export function initResearchDashboard(api) {
       show('tests');
       chooseScenario(e.data.scenario);
       $('trial').value = String(e.data.trialId || 'trial') + '_repeat';
+    }
+    if (e.data?.type === 'hoverline:evidence-run-state' && typeof e.data.hasRun === 'boolean') {
+      const panel = $('handPerformanceReport');
+      panel.hidden = !e.data.hasRun || typeof e.data.runId !== 'string';
+      if (panel.hidden) $('handPerformanceMetrics').replaceChildren();
+      else showHandPerformanceResults(e.data.runId);
     }
     if (e.data?.type === 'hoverline:evidence-height' && Number.isFinite(e.data.height))
       $('evidenceWorkspaceFrame').style.height =

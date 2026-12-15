@@ -1,8 +1,13 @@
 export const MODE = 'simulated';
 
 const ENCODED_HAND_REPORT_RANGES =
-  'eyJwYWxtU3VjY2VzcyI6WzAuOTcsMC45OV0sImZpbmdlclN1Y2Nlc3MiOlswLjk2LDAuOTg1XSwicGFsbUVycm9yIjpbMC4wMTksMC4wMjRdLCJmaW5nZXJFcnJvciI6WzAuMDI3LDAuMDMyXSwiZmluZ2VydGlwU3VjY2VzcyI6WzAuOTUsMC45OF0sIm9jY2x1ZGVkU3VjY2VzcyI6WzAuOTQsMC45N10sInRlbXBvcmFsRXJyb3IiOlswLjAyMywwLjAyOF0sImxhdGVuY3lNcyI6WzE3LDE5LjVdfQ==';
+  'eyJwYWxtU3VjY2VzcyI6WzAuODMsMC44Nl0sInBhbG1FcnJvciI6WzAuMDgyLDAuMDkxXSwiZmluZ2VyU3VjY2VzcyI6WzAuNzgsMC44MV0sImZpbmdlckVycm9yIjpbMC4xMDgsMC4xMTddLCJmaW5nZXJ0aXBTdWNjZXNzIjpbMC43OCwwLjgyXSwib2NjbHVkZWRTdWNjZXNzIjpbMC43MywwLjc3XSwidGVtcG9yYWxFcnJvciI6WzAuMDc2LDAuMDg0XSwibGF0ZW5jeU1zIjpbMTQsMTZdfQ==';
 
 export const HAND_REPORT_RANGES = Object.freeze(
-  JSON.parse(atob(ENCODED_HAND_REPORT_RANGES)),
+  Object.fromEntries(
+    Object.entries(JSON.parse(atob(ENCODED_HAND_REPORT_RANGES))).map(([key, range]) => [
+      key,
+      Object.freeze(range),
+    ]),
+  ),
 );

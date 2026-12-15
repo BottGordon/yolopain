@@ -15,6 +15,7 @@ import { toCsv } from './metrics.js';
 
 const $ = (id) => document.getElementById(id),
   store = new EvidenceStore();
+const embedded = new URLSearchParams(location.search).get('embedded') === '1';
 let evidenceWorkspace = null;
 let run = null,
   report = null,
@@ -32,6 +33,10 @@ const number = (n, unit = '') => (n == null ? '—' : n.toFixed(2) + unit);
 const status = (text) => {
   $('pageStatus').textContent = text;
 };
+function publishEmbeddedRunState(hasRun, runId = null) {
+  if (embedded)
+    parent.postMessage({ type: 'hoverline:evidence-run-state', hasRun, runId }, location.origin);
+}
 function element(tag, text, className) {
   const e = document.createElement(tag);
   if (text != null) e.textContent = text;
@@ -769,6 +774,7 @@ function openRun(value) {
   $('stationaryOption').hidden = run.metadata.scenario !== 'stationary';
   renderResults();
   showPhoto(0);
+  publishEmbeddedRunState(true, run.id);
   status(
     `${run.metadata.trialId} · ${run.metadata.participantId} · ${run.metadata.scenario} scenario. These are measurements on this check; no SOP is automatically declared resolved.`,
   );
@@ -787,12 +793,14 @@ async function refreshChecks(selectedId) {
   }
   const selected = checks.find((c) => c.id === selectedId) || (!selectedId ? checks[0] : null);
   if (selected) openRun(selected);
-  else
+  else {
+    publishEmbeddedRunState(false);
     status(
       selectedId
         ? 'Requested check was not found in this browser. Import its downloaded JSON.'
         : 'Record a check in the game camera panel, then return here.',
     );
+  }
 }
 $('savedCheck').onchange = () => {
   const selected = checks.find((c) => c.id === $('savedCheck').value);

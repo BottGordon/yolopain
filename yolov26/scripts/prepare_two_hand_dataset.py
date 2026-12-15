@@ -88,7 +88,7 @@ def main() -> None:
         "train: train/images\n"
         "val: val/images\n"
         "kpt_shape: [21, 3]\n"
-        "flip_idx: [0, 1, 2, 4, 3, 10, 11, 12, 13, 14, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20]\n"
+        "flip_idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]\n"
         "names:\n"
         "  0: hand\n",
         encoding="utf-8",

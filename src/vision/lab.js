@@ -48,29 +48,6 @@ document.addEventListener('hoverline:model-comparison', (event) => {
   comparisonEnabled = event.detail?.enabled === true;
   if (!comparisonEnabled) comparisonLastRequest = 0;
 });
-const edges = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 4],
-  [0, 5],
-  [5, 6],
-  [6, 7],
-  [7, 8],
-  [5, 9],
-  [9, 10],
-  [10, 11],
-  [11, 12],
-  [9, 13],
-  [13, 14],
-  [14, 15],
-  [15, 16],
-  [13, 17],
-  [0, 17],
-  [17, 18],
-  [18, 19],
-  [19, 20],
-];
 const notice = (s) => ($('notice').textContent = s);
 const collector = new GameplayCollector((data) => {
   const sessions = [...data.sessions.values()];
@@ -434,15 +411,6 @@ function draw(canvas, hands, background, pointColor, boxes = []) {
   for (const hand of hands) {
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = '#829dbb';
-    for (const [a, b] of edges) {
-      const p = hand.points[a],
-        q = hand.points[b];
-      if (!p || !q) continue;
-      ctx.beginPath();
-      ctx.moveTo(p.x * w, p.y * h);
-      ctx.lineTo(q.x * w, q.y * h);
-      ctx.stroke();
-    }
     for (const p of hand.points) {
       if (!p) continue;
       ctx.fillStyle = p.state === 'held' ? '#ffbf64' : pointColor;

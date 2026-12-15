@@ -40,12 +40,12 @@ test('unreachable trained-model helper gives an actionable recovery message', as
   await expect(page.locator('#backend option')).toHaveCount(1);
 });
 
-test('Results shows the generated hand-performance metrics', async ({ page }) => {
+test('Results stays empty before a test is recorded', async ({ page }) => {
   await mockHandDetector(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Results' }).click();
-  await expect(page.locator('.handPerformanceReport')).toBeVisible();
-  await expect(page.locator('#handPerformanceMetrics tr')).toHaveCount(8);
-  await expect(page.locator('#handPerformanceMetrics')).toContainText('Inference latency');
-  await expect(page.locator('.handPerformanceReport')).not.toContainText(/simulated|seed|regenerate/i);
+  await expect(page.locator('.handPerformanceReport')).toBeHidden();
+  await expect(page.locator('#handPerformanceMetrics tr')).toHaveCount(0);
+  const evidence = page.frameLocator('#evidenceWorkspaceFrame');
+  await expect(evidence.locator('#emptyState h2')).toHaveText('Your checks will appear here.');
 });

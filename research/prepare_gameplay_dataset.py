@@ -11,7 +11,7 @@ import math
 import shutil
 from pathlib import Path
 
-HAND_FLIP_IDX = (0, 1, 2, 4, 3, 10, 11, 12, 13, 14, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20)
+HAND_FLIP_IDX = tuple(range(21))
 
 
 def inside(root, relative):

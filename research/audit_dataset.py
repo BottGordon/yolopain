@@ -20,7 +20,7 @@ def audit(path):
     errors=[];warnings=[];stats={};hashes={};nc=len(cfg.get('names',{}))
     if cfg.get('kpt_shape')!=[21,3]:errors.append('Expected kpt_shape: [21, 3]. Detection boxes and COCO body labels are incompatible.')
     if not nc:errors.append('Class names are missing.')
-    if cfg.get('flip_idx') is not None and sorted(cfg['flip_idx'])!=list(range(21)):errors.append('flip_idx must be a permutation of all anatomical indices.')
+    if cfg.get('flip_idx') is not None and cfg['flip_idx']!=list(range(21)):errors.append('For this wrist + four-points-per-finger order, horizontal flip_idx must preserve anatomical landmark indices: [0, 1, ..., 20].')
     for split in ['train','val','test']:
         if split not in cfg:warnings.append(f'{split}: not configured.');continue
         images=[]

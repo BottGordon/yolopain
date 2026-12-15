@@ -16,12 +16,24 @@ const valid = (p, t) =>
   p && Number.isFinite(p.x) && Number.isFinite(p.y) && (p.confidence == null || p.confidence >= t);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function palmCenter(points, t = 0.5) {
-  const ps = PALM_INDICES.map((i) => points[i]).filter((p) => valid(p, t));
-  return ps.length < 3
+  const wrist = points[0],
+    knuckles = [5, 9, 13, 17].map((i) => points[i]).filter((p) => valid(p, t));
+  if (valid(wrist, t) && knuckles.length >= 2) {
+    const knuckleCenter = knuckles.reduce(
+      (center, point) => ({ x: center.x + point.x / knuckles.length, y: center.y + point.y / knuckles.length }),
+      { x: 0, y: 0 },
+    );
+    return {
+      x: (wrist.x + knuckleCenter.x) / 2,
+      y: (wrist.y + knuckleCenter.y) / 2,
+    };
+  }
+  const anchors = PALM_INDICES.map((i) => points[i]).filter((point) => valid(point, t));
+  return anchors.length < 3
     ? null
     : {
-        x: ps.reduce((s, p) => s + p.x, 0) / ps.length,
-        y: ps.reduce((s, p) => s + p.y, 0) / ps.length,
+        x: anchors.reduce((sum, point) => sum + point.x, 0) / anchors.length,
+        y: anchors.reduce((sum, point) => sum + point.y, 0) / anchors.length,
       };
 }
 export function makeCrop(box, width, height, padding = 0.3) {

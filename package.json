@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Hoverline racing game with FM1 screens, eight pilots, a garage, ghosts and career challenges.",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/check-source.mjs",
