@@ -15,3 +15,5 @@ backend/local_models/*
 !backend/local_models/yolo26n-pose-coco.pt
 backend/.runtime-deps/
 research/results/
+!backend/local_models/trained-hand-pose-p2-best.pt
+!backend/local_models/selection.json

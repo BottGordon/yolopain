@@ -59,7 +59,7 @@ try {
         '-c',
         configuredPython
           ? 'import ultralytics,fastapi,uvicorn,cv2,numpy,yaml'
-          : 'import ultralytics,fastapi,uvicorn,cv2,numpy,yaml;assert ultralytics.__version__=="8.4.183"',
+          : 'import ultralytics,fastapi,uvicorn,cv2,numpy,yaml;assert ultralytics.__version__=="8.4.137"',
       ],
       { stdio: 'ignore', env: pythonEnv },
     ).status !== 0

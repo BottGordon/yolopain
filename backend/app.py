@@ -106,7 +106,7 @@ async def load_model(request: Request, name: str = 'best.pt'):
         if not length:
             raise HTTPException(400, 'The selected model is empty.')
         try:
-            candidate = await run_in_threadpool(YoloHandAdapter, str(path), os.environ.get('HOVERLINE_DEVICE', 'cpu'))
+            candidate = await run_in_threadpool(YoloHandAdapter, str(path), inference_device())
         except Exception as error:
             raise HTTPException(422, 'Could not use this model: ' + str(error)) from error
         candidate.metadata['checkpoint'] = name.replace('\\', '/').split('/')[-1][:120]
