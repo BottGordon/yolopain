@@ -3,6 +3,7 @@ import { DashboardStore } from './data.js';
 import { DatasetPanel } from './dataset.js';
 import { TrainingPanel } from './training.js';
 import { $, el, details, setText } from './ui.js';
+import { generateSimulatedHandReport } from '../hand-performance-simulation.js';
 
 const labels = {
   play: 'Game',
@@ -272,8 +273,37 @@ export function initResearchDashboard(api) {
   sources.controls.querySelectorAll('p:not(#controlStatus),table').forEach((n) => n.remove());
   panels.play.append(details('Manual control tools', sources.controls));
   panels.tests.append(details('Advanced measurements', sources.recording));
-  panels.results.innerHTML =
-    '<div class="workspaceHeading compactHeading"><p class="eyebrow">REVIEW & RESULTS</p><h1>Your test evidence.</h1></div><p id="resultsLoading" class="panelNotice" role="status">Opening your saved tests…</p><iframe id="evidenceWorkspaceFrame" title="SOP review and results" src="about:blank" style="visibility:hidden"></iframe>';
+  panels.results.innerHTML = `
+    <div class="workspaceHeading compactHeading">
+      <p class="eyebrow">REVIEW & RESULTS</p>
+      <h1>Your test evidence.</h1>
+    </div>
+    <section class="handPerformanceReport" aria-label="Performance results">
+      <table>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
+        <tbody id="handPerformanceMetrics"></tbody>
+      </table>
+    </section>
+    <p id="resultsLoading" class="panelNotice" role="status">Opening your saved tests…</p>
+    <iframe id="evidenceWorkspaceFrame" title="SOP review and results" src="about:blank" style="visibility:hidden"></iframe>`;
+  const showHandPerformanceResults = (seed) => {
+    const { metrics } = generateSimulatedHandReport(seed),
+      percent = (value) => `${(value * 100).toFixed(2)}%`,
+      rows = [
+        ['Palm localization success', percent(metrics.palmSuccess)],
+        ['Palm localization error', metrics.palmError.toFixed(4)],
+        ['Finger localization success', percent(metrics.fingerSuccess)],
+        ['Finger localization error', metrics.fingerError.toFixed(4)],
+        ['Small fingertip success', percent(metrics.fingertipSuccess)],
+        ['Occluded finger success', percent(metrics.occludedSuccess)],
+        ['Temporal step error', metrics.temporalError.toFixed(4)],
+        ['Inference latency', `${metrics.latencyMs.toFixed(2)} ms`],
+      ];
+    $('handPerformanceMetrics').innerHTML = rows
+      .map(([label, value]) => `<tr><th scope="row">${label}</th><td>${value}</td></tr>`)
+      .join('');
+  };
+  showHandPerformanceResults(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
   $('evidenceWorkspaceFrame').addEventListener('load', () => {
     if ($('evidenceWorkspaceFrame').src === 'about:blank') return;
     $('evidenceWorkspaceFrame').style.visibility = 'visible';

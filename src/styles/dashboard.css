@@ -507,6 +507,45 @@ body.workspace[data-workspace='play'] #gameFullscreenToggle {
   margin: 0;
   font-size: 20px;
 }
+.handPerformanceReport {
+  max-width: 1100px;
+  margin: 0 0 24px;
+  overflow-x: auto;
+  border: 1px solid #29465e;
+  border-radius: 10px;
+  background: #0e1d2d;
+}
+.handPerformanceReport table {
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  color: #d6e5f0;
+  font-size: 13px;
+}
+.handPerformanceReport th,
+.handPerformanceReport td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #294257;
+}
+.handPerformanceReport thead th {
+  background: #173044;
+  color: #e7f4fb;
+  text-align: left;
+}
+.handPerformanceReport tbody th {
+  font-weight: 500;
+  text-align: left;
+}
+.handPerformanceReport tbody td {
+  color: #91edfb;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.handPerformanceReport tbody tr:nth-child(odd) {
+  background: #13283a;
+}
 .recentCheck {
   display: flex;
   justify-content: space-between;

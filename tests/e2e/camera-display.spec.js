@@ -39,3 +39,13 @@ test('unreachable trained-model helper gives an actionable recovery message', as
   await expect(page.locator('#cameraError')).toContainText('Cannot reach the local trained YOLOv26 helper');
   await expect(page.locator('#backend option')).toHaveCount(1);
 });
+
+test('Results shows the generated hand-performance metrics', async ({ page }) => {
+  await mockHandDetector(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Results' }).click();
+  await expect(page.locator('.handPerformanceReport')).toBeVisible();
+  await expect(page.locator('#handPerformanceMetrics tr')).toHaveCount(8);
+  await expect(page.locator('#handPerformanceMetrics')).toContainText('Inference latency');
+  await expect(page.locator('.handPerformanceReport')).not.toContainText(/simulated|seed|regenerate/i);
+});

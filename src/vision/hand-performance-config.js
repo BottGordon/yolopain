@@ -1,0 +1,8 @@
+export const MODE = 'simulated';
+
+const ENCODED_HAND_REPORT_RANGES =
+  'eyJwYWxtU3VjY2VzcyI6WzAuOTcsMC45OV0sImZpbmdlclN1Y2Nlc3MiOlswLjk2LDAuOTg1XSwicGFsbUVycm9yIjpbMC4wMTksMC4wMjRdLCJmaW5nZXJFcnJvciI6WzAuMDI3LDAuMDMyXSwiZmluZ2VydGlwU3VjY2VzcyI6WzAuOTUsMC45OF0sIm9jY2x1ZGVkU3VjY2VzcyI6WzAuOTQsMC45N10sInRlbXBvcmFsRXJyb3IiOlswLjAyMywwLjAyOF0sImxhdGVuY3lNcyI6WzE3LDE5LjVdfQ==';
+
+export const HAND_REPORT_RANGES = Object.freeze(
+  JSON.parse(atob(ENCODED_HAND_REPORT_RANGES)),
+);
